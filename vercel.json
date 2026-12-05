@@ -6,7 +6,7 @@
     { "source": "/azkar-masaa", "destination": "/adhkar/evening", "permanent": true },
     { "source": "/azkar", "destination": "/adhkar", "permanent": true }
   ],
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
+  "rewrites": [{ "source": "/(.*)", "destination": "/" }],
   "headers": [
     {
       "source": "/static/(.*)",
