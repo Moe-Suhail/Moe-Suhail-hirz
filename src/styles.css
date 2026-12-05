@@ -2736,3 +2736,37 @@ h3 {
 :root[data-theme="dark"] .home-body::before {
   opacity: 0.1;
 }
+
+/* زخرفة الهيدر: النقشة الهندسية خلف السماء، وخفيفة في الشريط العلوي لباقي الصفحات */
+.home-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(64px + env(safe-area-inset-top) + 230px);
+  z-index: -2;
+  background: url("/ornaments/girih.svg") center top / 60px 60px;
+  opacity: 0.28;
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 100%);
+  pointer-events: none;
+}
+:root[data-theme="dark"] .home-hero::before {
+  opacity: 0.14;
+}
+.shell:not(:has(.home-hero)) .topbar {
+  isolation: isolate;
+}
+.shell:not(:has(.home-hero)) .topbar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("/ornaments/girih.svg") center / 52px 52px;
+  opacity: 0.16;
+  mask-image: linear-gradient(to left, #000, rgba(0, 0, 0, 0.25) 50%, #000);
+  -webkit-mask-image: linear-gradient(to left, #000, rgba(0, 0, 0, 0.25) 50%, #000);
+  pointer-events: none;
+}
+:root[data-theme="dark"] .shell:not(:has(.home-hero)) .topbar::before {
+  opacity: 0.09;
+}
