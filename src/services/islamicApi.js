@@ -1,5 +1,6 @@
 import { surahMeta } from "../data";
 import { supplementalCollections, supplementalDuas } from "../supplementalDuas";
+import { morningAdhkar, eveningAdhkar } from "../content/dailyAdhkar";
 
 const API_BASE = "https://api.islamic.app/v1";
 const QURAN_API_BASE = "https://api.quran.com/api/v4";
@@ -240,263 +241,28 @@ function makeVerifiedDhikrItems(collectionId, collectionLabel, categoryNumber, c
   }));
 }
 
-const morningItems = makeVerifiedDhikrItems("morning", "أذكار الصباح", 1, 1, [
-  {
-    id: "opening",
-    text: "الحمد لله وحده، والصلاة والسلام على من لا نبي بعده",
-    target: 1,
-    note: "افتتاح أذكار الصباح كما أورده حصن المسلم."
-  },
-  {
-    id: "ayat-kursi",
-    text: "اللَّهُ لا إِلَهَ إِلا هُوَ الْحَيُّ الْقَيُّومُ، لا تَأْخُذُهُ سِنَةٌ وَلا نَوْمٌ، لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الأَرْضِ، مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلا بِإِذْنِهِ، يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ، وَلا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلا بِمَا شَاءَ، وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالأَرْضَ، وَلا يَئُودُهُ حِفْظُهُمَا، وَهُوَ الْعَلِيُّ الْعَظِيمُ",
-    target: 1,
-    source: "آية الكرسي، سورة البقرة: 255"
-  },
-  {
-    id: "ikhlas",
-    text: "قُلْ هُوَ اللَّهُ أَحَدٌ، اللَّهُ الصَّمَدُ، لَمْ يَلِدْ وَلَمْ يُولَدْ، وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ",
-    target: 3,
-    source: "سورة الإخلاص، حصن المسلم"
-  },
-  {
-    id: "falaq",
-    text: "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ، مِنْ شَرِّ مَا خَلَقَ، وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ، وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ، وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ",
-    target: 3,
-    source: "سورة الفلق، حصن المسلم"
-  },
-  {
-    id: "nas",
-    text: "قُلْ أَعُوذُ بِرَبِّ النَّاسِ، مَلِكِ النَّاسِ، إِلَهِ النَّاسِ، مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ، الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ، مِنَ الْجِنَّةِ وَالنَّاسِ",
-    target: 3,
-    source: "سورة الناس، حصن المسلم"
-  },
-  {
-    id: "asbahna-mulk",
-    text: "أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، وهو على كل شيء قدير. رب أسألك خير ما في هذا اليوم وخير ما بعده، وأعوذ بك من شر ما في هذا اليوم وشر ما بعده، رب أعوذ بك من الكسل وسوء الكبر، رب أعوذ بك من عذاب في النار وعذاب في القبر",
-    target: 1,
-    source: "صحيح مسلم"
-  },
-  {
-    id: "bika-asbahna",
-    text: "اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور",
-    target: 1,
-    source: "سنن الترمذي"
-  },
-  {
-    id: "sayyid-istighfar",
-    text: "اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك علي، وأبوء بذنبي، فاغفر لي، فإنه لا يغفر الذنوب إلا أنت",
-    target: 1,
-    source: "صحيح البخاري",
-    note: "سيد الاستغفار."
-  },
-  {
-    id: "ashhaduka",
-    text: "اللهم إني أصبحت أشهدك، وأشهد حملة عرشك، وملائكتك، وجميع خلقك، أنك أنت الله لا إله إلا أنت وحدك لا شريك لك، وأن محمدًا عبدك ورسولك",
-    target: 4,
-    source: "سنن أبي داود"
-  },
-  {
-    id: "nimah",
-    text: "اللهم ما أصبح بي من نعمة أو بأحد من خلقك فمنك وحدك لا شريك لك، فلك الحمد ولك الشكر",
-    target: 1,
-    source: "سنن أبي داود"
-  },
-  {
-    id: "hasbiyallah",
-    text: "حسبي الله لا إله إلا هو، عليه توكلت، وهو رب العرش العظيم",
-    target: 7,
-    source: "سنن أبي داود"
-  },
-  {
-    id: "bismillah",
-    text: "بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء، وهو السميع العليم",
-    target: 3,
-    source: "سنن أبي داود والترمذي"
-  },
-  {
-    id: "raditu",
-    text: "رضيت بالله ربًا، وبالإسلام دينًا، وبمحمد صلى الله عليه وسلم نبيًا",
-    target: 3,
-    source: "سنن أبي داود والترمذي"
-  },
-  {
-    id: "hayy-qayyum",
-    text: "يا حي يا قيوم، برحمتك أستغيث، أصلح لي شأني كله، ولا تكلني إلى نفسي طرفة عين",
-    target: 1,
-    source: "النسائي في عمل اليوم والليلة"
-  },
-  {
-    id: "ajz-kasal",
-    text: "اللهم إني أعوذ بك من الهم والحزن، وأعوذ بك من العجز والكسل، وأعوذ بك من الجبن والبخل، وأعوذ بك من غلبة الدين وقهر الرجال",
-    target: 3,
-    source: "سنن أبي داود",
-    note: "دعاء جامع في الاستعاذة من الهم والعجز وغلبة الدين."
-  },
-  {
-    id: "fitrah",
-    text: "أصبحنا على فطرة الإسلام، وعلى كلمة الإخلاص، وعلى دين نبينا محمد صلى الله عليه وسلم، وعلى ملة أبينا إبراهيم حنيفًا مسلمًا وما كان من المشركين",
-    target: 1,
-    source: "مسند أحمد"
-  },
-  {
-    id: "subhanallah-bihamdih",
-    text: "سبحان الله وبحمده",
-    target: 100,
-    source: "صحيح مسلم"
-  },
-  {
-    id: "tahleel",
-    text: "لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، وهو على كل شيء قدير",
-    target: 100,
-    source: "صحيح البخاري وصحيح مسلم"
-  },
-  {
-    id: "created-count",
-    text: "سبحان الله وبحمده، عدد خلقه، ورضا نفسه، وزنة عرشه، ومداد كلماته",
-    target: 3,
-    source: "صحيح مسلم"
-  },
-  {
-    id: "rizq-ilm",
-    text: "اللهم إني أسألك علمًا نافعًا، ورزقًا طيبًا، وعملًا متقبلًا",
-    target: 1,
-    source: "سنن ابن ماجه"
-  },
-  {
-    id: "istighfar-100",
-    text: "أستغفر الله وأتوب إليه",
-    target: 100,
-    source: "صحيح البخاري وصحيح مسلم",
-    note: "كان النبي ﷺ يكثر من الاستغفار والتوبة في يومه."
-  }
-]);
+function fromDailyList(collectionId, collectionLabel, collectionOrder, list) {
+  return list.map((item, index) => ({
+    id: `${collectionId}-${index + 1}`,
+    category: collectionLabel,
+    categoryNumber: collectionOrder,
+    duaNumber: index + 1,
+    order: index + 1,
+    text: item.text || item.verses.map(([, verse]) => verse).join(" "),
+    verses: item.verses || null,
+    opening: item.opening || "",
+    source: item.source || "",
+    note: item.virtue || "",
+    target: item.count,
+    kind: "dhikr",
+    collectionId,
+    collectionLabel,
+    collectionOrder
+  }));
+}
 
-const eveningItems = makeVerifiedDhikrItems("evening", "أذكار المساء", 2, 2, [
-  {
-    id: "opening",
-    text: "الحمد لله وحده، والصلاة والسلام على من لا نبي بعده",
-    target: 1,
-    note: "افتتاح أذكار المساء كما أورده حصن المسلم."
-  },
-  {
-    id: "ayat-kursi",
-    text: "اللَّهُ لا إِلَهَ إِلا هُوَ الْحَيُّ الْقَيُّومُ، لا تَأْخُذُهُ سِنَةٌ وَلا نَوْمٌ، لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الأَرْضِ، مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلا بِإِذْنِهِ، يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ، وَلا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلا بِمَا شَاءَ، وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالأَرْضَ، وَلا يَئُودُهُ حِفْظُهُمَا، وَهُوَ الْعَلِيُّ الْعَظِيمُ",
-    target: 1,
-    source: "آية الكرسي، سورة البقرة: 255"
-  },
-  {
-    id: "amanar-rasul",
-    text: "آمَنَ الرَّسُولُ بِمَا أُنْزِلَ إِلَيْهِ مِنْ رَبِّهِ وَالْمُؤْمِنُونَ، كُلٌّ آمَنَ بِاللَّهِ وَمَلَائِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ، لا نُفَرِّقُ بَيْنَ أَحَدٍ مِنْ رُسُلِهِ، وَقَالُوا سَمِعْنَا وَأَطَعْنَا، غُفْرَانَكَ رَبَّنَا وَإِلَيْكَ الْمَصِيرُ. لا يُكَلِّفُ اللَّهُ نَفْسًا إِلا وُسْعَهَا، لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا اكْتَسَبَتْ، رَبَّنَا لا تُؤَاخِذْنَا إِنْ نَسِينَا أَوْ أَخْطَأْنَا، رَبَّنَا وَلا تَحْمِلْ عَلَيْنَا إِصْرًا كَمَا حَمَلْتَهُ عَلَى الَّذِينَ مِنْ قَبْلِنَا، رَبَّنَا وَلا تُحَمِّلْنَا مَا لا طَاقَةَ لَنَا بِهِ، وَاعْفُ عَنَّا، وَاغْفِرْ لَنَا، وَارْحَمْنَا، أَنْتَ مَوْلَانَا، فَانْصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ",
-    target: 1,
-    source: "آخر آيتين من سورة البقرة، صحيح البخاري وصحيح مسلم",
-    note: "ورد في الصحيحين أن من قرأ الآيتين من آخر سورة البقرة في ليلة كفتاه."
-  },
-  {
-    id: "ikhlas",
-    text: "قُلْ هُوَ اللَّهُ أَحَدٌ، اللَّهُ الصَّمَدُ، لَمْ يَلِدْ وَلَمْ يُولَدْ، وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ",
-    target: 3,
-    source: "سورة الإخلاص، حصن المسلم"
-  },
-  {
-    id: "falaq",
-    text: "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ، مِنْ شَرِّ مَا خَلَقَ، وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ، وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ، وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ",
-    target: 3,
-    source: "سورة الفلق، حصن المسلم"
-  },
-  {
-    id: "nas",
-    text: "قُلْ أَعُوذُ بِرَبِّ النَّاسِ، مَلِكِ النَّاسِ، إِلَهِ النَّاسِ، مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ، الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ، مِنَ الْجِنَّةِ وَالنَّاسِ",
-    target: 3,
-    source: "سورة الناس، حصن المسلم"
-  },
-  {
-    id: "amsayna-mulk",
-    text: "أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، وهو على كل شيء قدير. رب أسألك خير ما في هذه الليلة وخير ما بعدها، وأعوذ بك من شر ما في هذه الليلة وشر ما بعدها، رب أعوذ بك من الكسل وسوء الكبر، رب أعوذ بك من عذاب في النار وعذاب في القبر",
-    target: 1,
-    source: "صحيح مسلم"
-  },
-  {
-    id: "bika-amsayna",
-    text: "اللهم بك أمسينا، وبك أصبحنا، وبك نحيا، وبك نموت، وإليك المصير",
-    target: 1,
-    source: "سنن الترمذي"
-  },
-  {
-    id: "sayyid-istighfar",
-    text: "اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك علي، وأبوء بذنبي، فاغفر لي، فإنه لا يغفر الذنوب إلا أنت",
-    target: 1,
-    source: "صحيح البخاري",
-    note: "سيد الاستغفار."
-  },
-  {
-    id: "ashhaduka",
-    text: "اللهم إني أمسيت أشهدك، وأشهد حملة عرشك، وملائكتك، وجميع خلقك، أنك أنت الله لا إله إلا أنت وحدك لا شريك لك، وأن محمدًا عبدك ورسولك",
-    target: 4,
-    source: "سنن أبي داود"
-  },
-  {
-    id: "nimah",
-    text: "اللهم ما أمسى بي من نعمة أو بأحد من خلقك فمنك وحدك لا شريك لك، فلك الحمد ولك الشكر",
-    target: 1,
-    source: "سنن أبي داود"
-  },
-  {
-    id: "hasbiyallah",
-    text: "حسبي الله لا إله إلا هو، عليه توكلت، وهو رب العرش العظيم",
-    target: 7,
-    source: "سنن أبي داود"
-  },
-  {
-    id: "bismillah",
-    text: "بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء، وهو السميع العليم",
-    target: 3,
-    source: "سنن أبي داود والترمذي"
-  },
-  {
-    id: "raditu",
-    text: "رضيت بالله ربًا، وبالإسلام دينًا، وبمحمد صلى الله عليه وسلم نبيًا",
-    target: 3,
-    source: "سنن أبي داود والترمذي"
-  },
-  {
-    id: "hayy-qayyum",
-    text: "يا حي يا قيوم، برحمتك أستغيث، أصلح لي شأني كله، ولا تكلني إلى نفسي طرفة عين",
-    target: 1,
-    source: "النسائي في عمل اليوم والليلة"
-  },
-  {
-    id: "ajz-kasal",
-    text: "اللهم إني أعوذ بك من الهم والحزن، وأعوذ بك من العجز والكسل، وأعوذ بك من الجبن والبخل، وأعوذ بك من غلبة الدين وقهر الرجال",
-    target: 3,
-    source: "سنن أبي داود",
-    note: "دعاء جامع في الاستعاذة من الهم والعجز وغلبة الدين."
-  },
-  {
-    id: "fitrah",
-    text: "أمسينا على فطرة الإسلام، وعلى كلمة الإخلاص، وعلى دين نبينا محمد صلى الله عليه وسلم، وعلى ملة أبينا إبراهيم حنيفًا مسلمًا وما كان من المشركين",
-    target: 1,
-    source: "مسند أحمد"
-  },
-  {
-    id: "subhanallah-bihamdih",
-    text: "سبحان الله وبحمده",
-    target: 100,
-    source: "صحيح مسلم"
-  },
-  {
-    id: "tahleel",
-    text: "لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، وهو على كل شيء قدير",
-    target: 100,
-    source: "صحيح البخاري وصحيح مسلم"
-  },
-  {
-    id: "kalimat",
-    text: "أعوذ بكلمات الله التامات من شر ما خلق",
-    target: 3,
-    source: "صحيح مسلم"
-  }
-]);
+export const morningItems = fromDailyList("morning", "أذكار الصباح", 1, morningAdhkar);
+export const eveningItems = fromDailyList("evening", "أذكار المساء", 2, eveningAdhkar);
 
 const repeatWords = [
   ["مائة", 100],
@@ -625,30 +391,6 @@ function normalizeDua(dua, index = 0) {
     text,
     note,
     target: detectRepeat(`${text} ${body}`)
-  };
-}
-
-function applyEveningWording(item) {
-  const replacements = [
-    [/اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا/g, "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا"],
-    [/اللهم بك أصبحنا، وبك أمسينا/g, "اللهم بك أمسينا، وبك أصبحنا"],
-    [/أَصْبَحْنَا/g, "أَمْسَيْنَا"],
-    [/أصبحنا/g, "أمسينا"],
-    [/وَأَصْبَحَ/g, "وَأَمْسَى"],
-    [/وأصبح/g, "وأمسى"],
-    [/أَصْبَحْتُ/g, "أَمْسَيْتُ"],
-    [/أصبحت/g, "أمسيت"],
-    [/هَذَا اليَوْم/g, "هَذِهِ اللَّيْلَة"],
-    [/هذا اليوم/g, "هذه الليلة"],
-    [/النُّشُور/g, "المَصِير"],
-    [/النشور/g, "المصير"]
-  ];
-
-  const apply = (value) => replacements.reduce((text, [pattern, replacement]) => text.replace(pattern, replacement), value || "");
-  return {
-    ...item,
-    text: apply(item.text),
-    note: apply(item.note)
   };
 }
 
@@ -794,4 +536,36 @@ export async function fetchQuranVersePage(surahNumber, ayahNumber) {
   const result = await getQuranJson(`/verses/by_key/${surahNumber}:${ayahNumber}?fields=page_number,juz_number`);
   const verse = result.verse || result.data?.verse || result.data || {};
   return Number(verse.page_number || verse.pageNumber || 1);
+}
+
+// صفحة المصحف بخط مجمع الملك فهد (QCF V2): لكل صفحة خطها الخاص ورقم سطر لكل كلمة
+export const MUSHAF_FONT_URL = (page) => `https://static.qurancdn.com/fonts/quran/hafs/v2/woff2/p${page}.woff2`;
+
+export async function fetchMushafPage(page) {
+  const result = await getQuranJson(
+    `/verses/by_page/${page}?mushaf=1&words=true&word_fields=code_v2,line_number,page_number&fields=chapter_id,juz_number,hizb_number,rub_el_hizb_number,verse_number&per_page=50`
+  );
+  const verses = result.verses || [];
+  const lines = new Map();
+  for (const verse of verses) {
+    const [surah, ayah] = String(verse.verse_key).split(":").map(Number);
+    for (const word of verse.words || []) {
+      if (!word.code_v2) continue;
+      const n = Number(word.line_number);
+      if (!lines.has(n)) lines.set(n, []);
+      lines.get(n).push({ code: word.code_v2, surah, ayah, end: word.char_type_name === "end", position: word.position });
+    }
+  }
+  const first = verses[0] || {};
+  return {
+    page,
+    juz: Number(first.juz_number) || 1,
+    hizb: Number(first.hizb_number) || 1,
+    rub: Number(first.rub_el_hizb_number) || 1,
+    verses: verses.map((v) => {
+      const [surah, ayah] = String(v.verse_key).split(":").map(Number);
+      return { surah, ayah };
+    }),
+    lines: [...lines.entries()].sort((a, b) => a[0] - b[0]).map(([number, words]) => ({ number, words }))
+  };
 }

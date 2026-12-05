@@ -1,0 +1,13 @@
+{
+  "name": "حِرز | أذكار وقرآن",
+  "short_name": "حِرز",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f1e8",
+  "theme_color": "#13574a",
+  "icons": [
+    { "src": "/assets/branding/hirz-symbol-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
