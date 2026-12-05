@@ -789,9 +789,9 @@ h3 {
   inset: 0;
   z-index: -1;
   background: url("/ornaments/girih.svg") center / 64px 64px;
-  opacity: 0.12;
-  mask-image: radial-gradient(closest-side, transparent 35%, #000 100%);
-  -webkit-mask-image: radial-gradient(closest-side, transparent 35%, #000 100%);
+  opacity: 0.3;
+  mask-image: radial-gradient(closest-side, rgba(0, 0, 0, 0.25) 30%, #000 100%);
+  -webkit-mask-image: radial-gradient(closest-side, rgba(0, 0, 0, 0.25) 30%, #000 100%);
 }
 
 .dedication-mark {
@@ -2123,7 +2123,7 @@ h3 {
 .home-hero {
   position: relative;
   margin: 0 -16px;
-  padding: calc(64px + env(safe-area-inset-top) + 116px) 16px 6px;
+  padding: calc(64px + env(safe-area-inset-top) + 148px) 16px 6px;
   border-radius: 0;
   background: var(--sky);
   color: var(--ink);
@@ -2141,6 +2141,8 @@ h3 {
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
+  mask-image: linear-gradient(to bottom, #000 82%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent);
 }
 .hero-moon {
   position: absolute;
@@ -2220,9 +2222,9 @@ h3 {
   position: absolute;
   z-index: 0;
   left: -14px;
-  bottom: -22px;
-  width: 64px;
-  opacity: 0.75;
+  bottom: -16px;
+  width: 78px;
+  opacity: 1;
   transform: scaleX(1);
   pointer-events: none;
 }
@@ -2230,9 +2232,9 @@ h3 {
   position: absolute;
   left: 50%;
   bottom: -2px;
-  width: 200px;
+  width: 210px;
   transform: translateX(-62%);
-  opacity: 0.09;
+  opacity: 0.2;
   pointer-events: none;
 }
 .wird-card .wird-kicker {
@@ -2272,9 +2274,9 @@ h3 {
   pointer-events: none;
 }
 .wird-card.is-primary .wird-sprig {
-  width: 76px;
-  opacity: 0.55;
-  filter: brightness(1.15) saturate(0.8);
+  width: 92px;
+  opacity: 0.8;
+  filter: brightness(1.25) saturate(0.85);
 }
 .wird-card.is-primary .wird-kicker {
   color: #ecd29b;
@@ -2499,10 +2501,10 @@ h3 {
   filter: brightness(0.7);
 }
 :root[data-theme="dark"] .wird-sprig {
-  opacity: 0.35;
+  opacity: 0.6;
 }
 :root[data-theme="dark"] .wird-mosque {
-  opacity: 0.12;
+  opacity: 0.16;
   filter: invert(1) sepia(0.4);
 }
 :root[data-theme="dark"] .wird-card.is-primary {
@@ -2565,4 +2567,81 @@ h3 {
   opacity: 0.16;
   mask-image: radial-gradient(closest-side, transparent 45%, #000 100%);
   -webkit-mask-image: radial-gradient(closest-side, transparent 45%, #000 100%);
+}
+
+.quick-text h3 {
+  white-space: nowrap;
+  font-size: 1rem;
+}
+.wird-sprig {
+  left: -18px;
+  bottom: -22px;
+}
+
+/* صفحة الأذكار */
+.daily-card {
+  position: relative;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 2px;
+  min-height: 150px;
+  padding: 18px !important;
+  overflow: hidden;
+  isolation: isolate;
+}
+.daily-card:first-child {
+  border-color: rgba(212, 174, 99, 0.45);
+  background: linear-gradient(160deg, var(--sage-1), var(--sage-2));
+  color: #fffaf0;
+}
+.daily-card:first-child p {
+  color: rgba(255, 250, 240, 0.78);
+}
+.daily-card:first-child .daily-icon {
+  color: #ecd29b;
+}
+.daily-card:first-child .wird-sprig {
+  opacity: 0.75;
+  filter: brightness(1.25) saturate(0.85);
+}
+.daily-card:first-child .ring-track {
+  stroke: rgba(255, 255, 255, 0.18);
+}
+.daily-icon {
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+.daily-card h2 {
+  font-family: var(--font-dhikr);
+  font-size: 1.35rem !important;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.daily-ring {
+  position: absolute !important;
+  top: 16px;
+  left: 16px;
+}
+.daily-ring .ring-value {
+  stroke: var(--gold-bright);
+}
+.collection {
+  justify-content: flex-start;
+  gap: 14px;
+}
+.collection-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: var(--gold-soft);
+  border: 1px solid var(--gold-line);
+  color: var(--gold);
+}
+.collection-icon svg {
+  color: inherit;
 }

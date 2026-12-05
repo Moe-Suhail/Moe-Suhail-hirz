@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, BedDouble, BookOpen, Check, ChevronLeft, Compass, Droplets, HandHeart, Moon, Plane, Shield, Sparkles, Sun, Sunrise } from "lucide-react";
+import { ArrowLeft, BookOpen, Check, ChevronLeft, Compass, Moon, Sun } from "lucide-react";
 import Ring from "../components/Ring.jsx";
+import CollectionIcon from "../components/CollectionIcon.jsx";
 import Dedication from "../components/Dedication.jsx";
 import { useStore } from "../store.jsx";
 import { ar, currentWird, formatDates } from "../lib/text";
@@ -12,27 +13,6 @@ const WIRD = {
   morning: { title: "أذكار الصباح", icon: Sun, hint: "ورد بداية اليوم، من الفجر حتى الظهر" },
   evening: { title: "أذكار المساء", icon: Moon, hint: "ورد آخر النهار، من الظهر حتى الفجر" }
 };
-
-function CollectionIcon({ id = "", label = "" }) {
-  const key = `${id} ${label}`;
-  if (/sleep|النوم/.test(key)) return <BedDouble size={18} aria-hidden="true" />;
-  if (/wak|الاستيقاظ/.test(key)) return <Sunrise size={18} aria-hidden="true" />;
-  if (/prayer|الصلاة/.test(key)) return <MosqueIcon />;
-  if (/protect|التحصين/.test(key)) return <Shield size={18} aria-hidden="true" />;
-  if (/forgiv|الاستغفار/.test(key)) return <HandHeart size={18} aria-hidden="true" />;
-  if (/travel|السفر/.test(key)) return <Plane size={18} aria-hidden="true" />;
-  if (/hijjah|الحجة/.test(key)) return <Moon size={18} aria-hidden="true" />;
-  if (/wudu|الوضوء/.test(key)) return <Droplets size={18} aria-hidden="true" />;
-  return <Sparkles size={18} aria-hidden="true" />;
-}
-
-function MosqueIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M12 3v2M7 21v-6a5 5 0 0 1 10 0v6M4 21V9.5M20 21V9.5M3 21h18M4 9.5l0-1.5M20 9.5V8M10 21v-3a2 2 0 0 1 4 0v3" />
-    </svg>
-  );
-}
 
 function WirdCard({ id, primary }) {
   const { progressOf } = useStore();

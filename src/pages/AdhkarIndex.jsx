@@ -1,6 +1,8 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Check } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
+import Ring from "../components/Ring.jsx";
+import CollectionIcon from "../components/CollectionIcon.jsx";
 import { useStore } from "../store.jsx";
 import { ar, itemsLabel } from "../lib/text";
 
@@ -22,14 +24,12 @@ export default function AdhkarIndex() {
         {daily.map((c) => {
           const p = progressOf(c.id);
           return (
-            <Link key={c.id} to={`/adhkar/${c.id}`} className="collection">
-              <div>
-                <h2>{c.label}</h2>
-                <p>{itemsLabel(c.count)}</p>
-              </div>
-              <span className={`collection-progress${p.complete ? " is-done" : ""}`}>
-                {p.complete ? <Check size={16} aria-label="مكتملة" /> : `${ar(p.done)} من ${ar(p.total)}`}
-              </span>
+            <Link key={c.id} to={`/adhkar/${c.id}`} className={`collection daily-card${p.complete ? " is-done" : ""}`}>
+              <img className="wird-sprig" src="/art/sprig.svg" alt="" aria-hidden="true" />
+              <span className="daily-icon">{c.id === "morning" ? <Sun size={22} aria-hidden="true" /> : <Moon size={22} aria-hidden="true" />}</span>
+              <h2>{c.label}</h2>
+              <p>{p.complete ? "تمّت اليوم" : p.done ? `${ar(p.done)} من ${ar(p.total)}` : itemsLabel(c.count)}</p>
+              <Ring value={p.ratio} size={40} stroke={3} className="daily-ring" />
             </Link>
           );
         })}
@@ -41,7 +41,10 @@ export default function AdhkarIndex() {
       <div className="collection-list">
         {rest.map((c) => (
           <Link key={c.id} to={`/adhkar/${c.id}`} className="collection">
-            <div>
+            <span className="collection-icon">
+              <CollectionIcon id={c.id} label={c.label} />
+            </span>
+            <div className="collection-text">
               <h2>{c.label}</h2>
               <p>
                 {c.description} · {itemsLabel(c.count, DUA_COLLECTIONS.includes(c.id) ? "دعاء" : "ذكر")}
