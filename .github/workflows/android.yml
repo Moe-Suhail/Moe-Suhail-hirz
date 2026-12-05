@@ -4,11 +4,6 @@ on:
   workflow_dispatch:
   push:
     branches: [main, "claude/**"]
-    paths:
-      - "android/**"
-      - "capacitor.config.json"
-      - ".github/workflows/android.yml"
-      - ".github/scripts/**"
 
 permissions:
   contents: write
