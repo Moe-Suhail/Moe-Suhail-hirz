@@ -22,32 +22,29 @@ const STEPS = [
 const KEY = "hirz-shots-step";
 const wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
 
-function go(path) {
-  history.pushState(null, "", path);
-  dispatchEvent(new PopStateEvent("popstate"));
-  window.scrollTo(0, 0);
-}
-
+// كل شاشة تُفتح بتحميل جديد للصفحة، فلا تؤثر شاشة على التي بعدها.
 async function run() {
   let i = Number(sessionStorage.getItem(KEY) || 0);
-  await wait(i ? 6 : 10);
+  if (i === 0) await wait(6);
   for (; i < STEPS.length; i += 1) {
     const [path, name, secs, before] = STEPS[i];
     if (path === "theme") {
       const s = JSON.parse(localStorage.getItem("hirz-settings") || "{}");
       localStorage.setItem("hirz-settings", JSON.stringify({ ...s, theme: name, themeV: 2 }));
-      sessionStorage.setItem(KEY, String(i + 1));
-      location.reload();
+      continue;
+    }
+    if (location.pathname !== path || sessionStorage.getItem(KEY) !== String(i)) {
+      sessionStorage.setItem(KEY, String(i));
+      location.replace(path);
       return;
     }
-    go(path);
-    await wait(1);
+    await wait(2);
     before?.();
     await wait(secs);
     console.log(`hirz-shot ${name}`);
     await wait(4);
+    sessionStorage.setItem(KEY, String(i + 1));
   }
-  sessionStorage.setItem(KEY, String(STEPS.length));
 }
 
 run();

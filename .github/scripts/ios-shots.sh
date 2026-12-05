@@ -24,14 +24,14 @@ LOG="$SHOTS/console.txt"
 xcrun simctl launch --console-pty "$DEV" "$BUNDLE" > "$LOG" 2>&1 &
 
 taken=""
-for _ in $(seq 1 300); do
+for _ in $(seq 1 400); do
   sleep 1
   for name in $(grep -ao 'hirz-shot [0-9a-z-]*' "$LOG" | awk '{print $2}'); do
     case " $taken " in *" $name "*) continue ;; esac
-    [ "$name" = "99-done" ] && break 3
-    xcrun simctl io "$DEV" screenshot "$SHOTS/$name.png" && echo "shot $name"
     taken="$taken $name"
+    [ "$name" = "99-done" ] || { xcrun simctl io "$DEV" screenshot "$SHOTS/$name.png" && echo "shot $name"; }
   done
+  case " $taken " in *" 99-done "*) break ;; esac
 done
 echo "taken:$taken"
 exit 0
