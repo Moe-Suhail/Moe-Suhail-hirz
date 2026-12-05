@@ -1,5 +1,8 @@
+import { CapacitorHttp } from "@capacitor/core";
+
 // يُضمَّن فقط في بناء اللقطات (VITE_HIRZ_SHOTS=1) الذي يشغّله مسار iOS على المحاكي.
-// يمرّ على الشاشات واحدة واحدة ويكتب في السجل اسم كل لقطة لما تجهز، فيلتقطها السكربت.
+// يمرّ على الشاشات واحدة واحدة، ولما تجهز كل شاشة يطلب من خادم صغير على جهاز البناء
+// أن يلتقطها، وينتظر حتى ينتهي قبل أن ينتقل للتالية.
 const STEPS = [
   ["/", "01-home", 4],
   ["/adhkar/morning", "02-morning-adhkar", 6],
@@ -22,6 +25,10 @@ const STEPS = [
 const KEY = "hirz-shots-step";
 const wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
 
+function shot(name) {
+  return CapacitorHttp.get({ url: `http://127.0.0.1:8765/shot?name=${name}` }).catch((e) => console.log(`shot ${name} failed: ${e?.message}`));
+}
+
 // كل شاشة تُفتح بتحميل جديد للصفحة، فلا تؤثر شاشة على التي بعدها.
 async function run() {
   let i = Number(sessionStorage.getItem(KEY) || 0);
@@ -41,8 +48,7 @@ async function run() {
     await wait(2);
     before?.();
     await wait(secs);
-    console.log(`hirz-shot ${name}`);
-    await wait(4);
+    await shot(name);
     sessionStorage.setItem(KEY, String(i + 1));
   }
 }

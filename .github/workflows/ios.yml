@@ -32,6 +32,8 @@ jobs:
           npm ci
           VITE_HIRZ_SHOTS=1 npx vite build
           npx cap sync ios
+          # lets the screenshot build reach the screenshot server on this machine (simulator build only)
+          /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" ios/App/App/Info.plist
 
       - name: Use the newest Xcode
         run: |
@@ -51,6 +53,7 @@ jobs:
         if: env.ASC_KEY_ID != '' && env.APPLE_TEAM_ID != ''
         run: |
           # the store build is the plain web app, without the screenshot walk
+          git checkout ios/App/App/Info.plist
           npx vite build
           npx cap copy ios
           KEY="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"

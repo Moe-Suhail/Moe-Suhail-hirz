@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installs the screenshot build (VITE_HIRZ_SHOTS=1, see src/shots.js) on the largest iPhone.
-# The app walks its own screens and logs "hirz-shot <name>" when each one is ready;
-# this script waits for that line and takes the screenshot (6.9", App Store size).
+# The app walks its own screens and, when each one is ready, asks ios-shot-server.py
+# on this machine to take the screenshot (6.9", App Store size).
 APP="$1"; SHOTS="$2"
 BUNDLE=com.mohamedadil.hirz
 mkdir -p "$SHOTS"
@@ -20,18 +20,16 @@ xcrun simctl status_bar "$DEV" override --time "9:41" --dataNetwork wifi --wifiM
   --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
 xcrun simctl install "$DEV" "$APP"
 
-LOG="$SHOTS/console.txt"
-xcrun simctl launch --console-pty "$DEV" "$BUNDLE" > "$LOG" 2>&1 &
+python3 .github/scripts/ios-shot-server.py "$DEV" "$SHOTS" &
+SERVER=$!
+sleep 1
+xcrun simctl launch --console-pty "$DEV" "$BUNDLE" > "$SHOTS/console.txt" 2>&1 &
 
-taken=""
 for _ in $(seq 1 400); do
   sleep 1
-  for name in $(grep -ao 'hirz-shot [0-9a-z-]*' "$LOG" | awk '{print $2}'); do
-    case " $taken " in *" $name "*) continue ;; esac
-    taken="$taken $name"
-    [ "$name" = "99-done" ] || { xcrun simctl io "$DEV" screenshot "$SHOTS/$name.png" && echo "shot $name"; }
-  done
-  case " $taken " in *" 99-done "*) break ;; esac
+  [ -f "$SHOTS/.done" ] && break
 done
-echo "taken:$taken"
+rm -f "$SHOTS/.done"
+kill $SERVER 2>/dev/null
+ls "$SHOTS"
 exit 0
