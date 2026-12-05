@@ -63,3 +63,8 @@ if r:
     shot("15-search-typing")
     print("keyboard:", subprocess.run(["adb", "shell", "dumpsys input_method | grep -m1 mInputShown"],
                                       capture_output=True, text=True).stdout.strip())
+
+subprocess.run(["adb", "shell", "input", "keyevent", "KEYCODE_BACK"]); time.sleep(2)
+js("document.querySelector('button[aria-label=\"الإعدادات\"]').click()")
+time.sleep(2)
+shot("16-settings")

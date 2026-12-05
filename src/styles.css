@@ -2777,3 +2777,13 @@ h3 {
   width: 46px;
   transform: none;
 }
+
+.settings-foot {
+  margin: 18px 0 0;
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+.settings-foot a {
+  color: var(--muted, inherit);
+}

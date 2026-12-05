@@ -48,6 +48,9 @@ export default function SettingsSheet({ open, onClose }) {
         sample="سُبْحَانَ اللَّهِ وَبِحَمْدِهِ"
         className="dhikr-font"
       />
+      <p className="settings-foot">
+        <a href="https://hirz.moadil.com/privacy" target="_blank" rel="noopener">سياسة الخصوصية</a>
+      </p>
     </Sheet>
   );
 }
