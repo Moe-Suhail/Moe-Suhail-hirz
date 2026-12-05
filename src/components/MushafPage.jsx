@@ -96,9 +96,13 @@ export default function MushafPage({ page, chapters, eager = true }) {
       el.style.setProperty("--qfs", `${probeSize}px`);
       el.classList.add("is-measuring");
       let widest = 1;
-      el.querySelectorAll(".mline-text").forEach((line) => {
-        widest = Math.max(widest, line.scrollWidth);
+      const textLines = [...el.querySelectorAll(".mline-text")];
+      const widths = textLines.map((line) => line.scrollWidth);
+      widths.forEach((w) => {
+        widest = Math.max(widest, w);
       });
+      // الأسطر القصيرة (آخر السور) تتوسط السطر بدل أن تتمدد كلماتها
+      textLines.forEach((line, i) => line.classList.toggle("is-short", widths[i] < widest * 0.78));
       el.classList.remove("is-measuring");
       const rows = el.children.length || 15;
       const byWidth = (box.width * probeSize) / widest;

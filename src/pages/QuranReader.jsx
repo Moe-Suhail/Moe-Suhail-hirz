@@ -15,6 +15,10 @@ export default function QuranReader() {
   const navigate = useNavigate();
   const { chapters, setLastPage } = useStore();
   const [chrome, setChrome] = useState(true);
+  useEffect(() => {
+    const t = window.setTimeout(() => setChrome(false), 2200);
+    return () => window.clearTimeout(t);
+  }, []);
   const [indexOpen, setIndexOpen] = useState(false);
   const [offset, setOffset] = useState(0);
   const [animating, setAnimating] = useState(false);
