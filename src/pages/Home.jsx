@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, BookOpen, Check, ChevronLeft, Compass, Moon, Sun } from "lucide-react";
+import { ArrowLeft, BookOpen, Check, Compass, Moon, Sun } from "lucide-react";
 import Ring from "../components/Ring.jsx";
 import CollectionIcon from "../components/CollectionIcon.jsx";
 import Dedication from "../components/Dedication.jsx";
@@ -24,8 +24,7 @@ function WirdCard({ id, primary }) {
 
   return (
     <Link to={`/adhkar/${id}`} className={`wird-card${primary ? " is-primary" : ""}${p.complete ? " is-done" : ""}`}>
-      <img className="wird-sprig" src="/art/sprig.svg" alt="" aria-hidden="true" />
-      {!primary && <img className="wird-mosque" src="/art/mosque-mark.svg" alt="" aria-hidden="true" />}
+      <span className="wird-pattern" aria-hidden="true" />
       <div className="wird-text">
         <span className="wird-kicker">
           <Icon size={primary ? 20 : 17} aria-hidden="true" />
@@ -108,7 +107,7 @@ export default function Home() {
               <p>{lastPage ? `${lastSurah ? `سورة ${lastSurah.name}، ` : ""}صفحة ${ar(lastPage)}` : "مصحف المدينة"}</p>
             </div>
             <span className="quick-go" aria-hidden="true">
-              <ChevronLeft size={18} />
+              <ArrowLeft size={18} />
             </span>
           </Link>
           <Link to="/tasbeeh" className="quick-card is-tasbeeh">

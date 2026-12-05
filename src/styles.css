@@ -2645,3 +2645,58 @@ h3 {
 .collection-icon svg {
   color: inherit;
 }
+
+/* زخرفة البطاقات: نقشة هندسية تتلاشى من جهة العدّاد */
+.wird-pattern {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: url("/ornaments/girih.svg") left center / 56px 56px;
+  opacity: 0.22;
+  mask-image: radial-gradient(75% 120% at 0% 50%, #000 0%, rgba(0, 0, 0, 0.35) 55%, transparent 80%);
+  -webkit-mask-image: radial-gradient(75% 120% at 0% 50%, #000 0%, rgba(0, 0, 0, 0.35) 55%, transparent 80%);
+  pointer-events: none;
+}
+.wird-card:not(.is-primary) .wird-pattern {
+  opacity: 0.55;
+  filter: sepia(0.3) saturate(1.2);
+}
+.wird-card.is-primary .wird-pattern {
+  opacity: 0.4;
+}
+:root[data-theme="dark"] .wird-card:not(.is-primary) .wird-pattern {
+  opacity: 0.25;
+}
+.wird-card .ring {
+  background: var(--surface);
+  border-radius: 50%;
+}
+.wird-card.is-primary .ring {
+  background: color-mix(in srgb, var(--sage-2) 70%, transparent);
+}
+
+/* السبحة وتابع القراءة */
+.quick-beads {
+  left: 10px;
+  bottom: 8px;
+  width: 54px;
+  transform: rotate(8deg);
+  filter: none;
+}
+.quick-go {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--gold);
+}
+.quick-card .quick-text {
+  padding-inline-end: 0;
+}
+.quick-card.is-tasbeeh .quick-text {
+  padding-inline-end: 40px;
+}
