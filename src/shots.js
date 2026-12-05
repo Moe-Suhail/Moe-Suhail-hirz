@@ -1,0 +1,53 @@
+// يُضمَّن فقط في بناء اللقطات (VITE_HIRZ_SHOTS=1) الذي يشغّله مسار iOS على المحاكي.
+// يمرّ على الشاشات واحدة واحدة ويكتب في السجل اسم كل لقطة لما تجهز، فيلتقطها السكربت.
+const STEPS = [
+  ["/", "01-home", 4],
+  ["/adhkar/morning", "02-morning-adhkar", 6],
+  ["/quran/page/1", "03-mushaf-fatiha", 14],
+  ["/quran/page/2", "04-mushaf-baqarah", 12],
+  ["/quran/page/300", "05-mushaf-page", 12],
+  ["/tasbeeh", "06-tasbeeh", 4, () => {
+    const bead = document.querySelector(".bead");
+    for (let i = 0; i < 21; i += 1) bead?.click();
+  }],
+  ["/adhkar", "07-adhkar", 5],
+  ["/quran", "08-quran-index", 5],
+  ["theme", "dark"],
+  ["/", "09-dark-home", 6],
+  ["/quran/page/50", "10-dark-mushaf", 14],
+  ["/adhkar/evening", "11-dark-evening", 6],
+  ["theme", "light"],
+  ["/", "99-done", 2]
+];
+const KEY = "hirz-shots-step";
+const wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
+
+function go(path) {
+  history.pushState(null, "", path);
+  dispatchEvent(new PopStateEvent("popstate"));
+  window.scrollTo(0, 0);
+}
+
+async function run() {
+  let i = Number(sessionStorage.getItem(KEY) || 0);
+  await wait(i ? 6 : 10);
+  for (; i < STEPS.length; i += 1) {
+    const [path, name, secs, before] = STEPS[i];
+    if (path === "theme") {
+      const s = JSON.parse(localStorage.getItem("hirz-settings") || "{}");
+      localStorage.setItem("hirz-settings", JSON.stringify({ ...s, theme: name, themeV: 2 }));
+      sessionStorage.setItem(KEY, String(i + 1));
+      location.reload();
+      return;
+    }
+    go(path);
+    await wait(1);
+    before?.();
+    await wait(secs);
+    console.log(`hirz-shot ${name}`);
+    await wait(4);
+  }
+  sessionStorage.setItem(KEY, String(STEPS.length));
+}
+
+run();

@@ -51,22 +51,19 @@ function RouteEffects() {
   }, [navigate]);
 
   // روابط hirz://open/... تفتح الصفحة المطلوبة، مثل hirz://open/adhkar/morning
-  const { settings, updateSettings } = useStore();
+  const { settings } = useStore();
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return undefined;
     const handler = CapacitorApp.addListener("appUrlOpen", ({ url }) => {
-      const m = /^hirz:\/\/open(\/[^?#]*)?(?:\?([^#]*))?/.exec(url || "");
-      if (!m) return;
-      const theme = new URLSearchParams(m[2] || "").get("theme");
-      if (theme === "light" || theme === "dark") updateSettings({ theme });
-      navigate(m[1] || "/");
+      const m = /^hirz:\/\/open(\/[^?#]*)?/.exec(url || "");
+      if (m) navigate(m[1] || "/");
     });
     const stopReminder = onReminderOpened((path) => navigate(path));
     return () => {
       handler.then((h) => h.remove());
       stopReminder();
     };
-  }, [navigate, updateSettings]);
+  }, [navigate]);
 
   // مواعيد التذكير تتبع أوقات الصلاة، فنحدّثها كل مرة يُفتح التطبيق.
   useEffect(() => {

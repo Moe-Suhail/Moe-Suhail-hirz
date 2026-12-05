@@ -27,10 +27,10 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Build the web app
+      - name: Build the web app (screenshot build for the simulator)
         run: |
           npm ci
-          npx vite build
+          VITE_HIRZ_SHOTS=1 npx vite build
           npx cap sync ios
 
       - name: Use the newest Xcode
@@ -50,6 +50,9 @@ jobs:
       - name: Signed build, sent to App Store Connect (TestFlight)
         if: env.ASC_KEY_ID != '' && env.APPLE_TEAM_ID != ''
         run: |
+          # the store build is the plain web app, without the screenshot walk
+          npx vite build
+          npx cap copy ios
           KEY="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
           printf '%s\n' "$ASC_KEY_P8" > "$KEY"
           AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
