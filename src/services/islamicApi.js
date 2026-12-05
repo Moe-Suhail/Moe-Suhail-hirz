@@ -1,3 +1,4 @@
+import { Capacitor, CapacitorHttp } from "@capacitor/core";
 import { surahMeta } from "../data";
 import { supplementalCollections, supplementalDuas } from "../supplementalDuas";
 import { morningAdhkar, eveningAdhkar } from "../content/dailyAdhkar";
@@ -295,6 +296,12 @@ const repeatWords = [
 ];
 
 async function getJson(path) {
+  // هذا الخادم لا يسمح بطلبات المتصفح من داخل التطبيق، فنطلبه طلبًا أصليًا هناك.
+  if (Capacitor.isNativePlatform()) {
+    const res = await CapacitorHttp.get({ url: `${API_BASE}${path}` });
+    if (res.status !== 200) throw new Error(`تعذر جلب البيانات من ${path}`);
+    return typeof res.data === "string" ? JSON.parse(res.data) : res.data;
+  }
   const response = await fetch(`${API_BASE}${path}`);
   if (!response.ok) {
     throw new Error(`تعذر جلب البيانات من ${path}`);

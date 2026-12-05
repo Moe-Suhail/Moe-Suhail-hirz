@@ -30,7 +30,8 @@ jobs:
       - name: Build the web app
         run: |
           npm ci
-          npm run build
+          # the app build skips the search-engine prerender so no static text flashes at launch
+          npx vite build
           npx cap sync android
 
       - uses: actions/setup-java@v4
@@ -50,6 +51,8 @@ jobs:
           cp android/app/build/outputs/apk/debug/app-debug.apk out/hirz-debug.apk
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           cp "$BT/lib/apksigner.jar" out/apksigner.jar
+
+      - run: pip install websocket-client
 
       - name: Enable KVM
         run: |
