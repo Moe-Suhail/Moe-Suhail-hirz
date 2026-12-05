@@ -157,7 +157,7 @@ export default function MushafPage({ page, chapters, eager = true }) {
                 const name = chapters.find((c) => c.number === row.surah)?.name || "";
                 return (
                   <div key={i} className="mline mline-header">
-                    <SurahBanner name={name} />
+                    <SurahBanner number={row.surah} name={name} />
                   </div>
                 );
               }

@@ -539,7 +539,7 @@ export async function fetchQuranVersePage(surahNumber, ayahNumber) {
 }
 
 // صفحة المصحف بخط مجمع الملك فهد (QCF V2): لكل صفحة خطها الخاص ورقم سطر لكل كلمة
-export const MUSHAF_FONT_URL = (page) => `https://static.qurancdn.com/fonts/quran/hafs/v2/woff2/p${page}.woff2`;
+export const MUSHAF_FONT_URL = (page) => `https://verses.quran.foundation/fonts/quran/hafs/v2/woff2/p${page}.woff2`;
 
 export async function fetchMushafPage(page) {
   const result = await getQuranJson(
