@@ -95,7 +95,7 @@ export function StoreProvider({ children }) {
     const apply = () => {
       const dark = settings.theme === "dark" || (settings.theme === "system" && media.matches);
       root.dataset.theme = dark ? "dark" : "light";
-      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0f1614" : "#f5f1e8");
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#1c2623" : "#f4f0e8");
     };
     apply();
     root.style.setProperty("--text-scale", settings.textScale);

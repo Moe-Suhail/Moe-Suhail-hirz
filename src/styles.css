@@ -58,34 +58,34 @@
 }
 
 :root[data-theme="dark"] {
-  --bg: #111816;
-  --surface: #17201d;
-  --surface-2: #1e2925;
-  --ink: #e8e3d6;
-  --ink-2: #bdb9ac;
-  --muted: #8d928b;
-  --line: #26312c;
-  --primary: #93bba5;
-  --primary-hover: #a8cab6;
-  --primary-ink: #0d1512;
-  --primary-soft: #1c2b25;
-  --sage-1: #3b5547;
-  --sage-2: #263a31;
-  --gold: #cfae6d;
-  --gold-line: #5b4d33;
-  --gold-soft: #2a2519;
-  --gold-bright: #d9b56a;
-  --cream-pill: linear-gradient(#e9d9b2, #d2bb86);
-  --card-shadow: 0 1px 1px rgba(0, 0, 0, 0.3), 0 12px 26px -14px rgba(0, 0, 0, 0.6);
-  --sky: linear-gradient(180deg, #0c1413 0%, #101a17 45%, #111816 85%);
-  --page: #121816;
-  --page-ink: #ddd5c3;
-  --orn-band: #16332e;
-  --hero-bg: linear-gradient(160deg, #3b5547 0%, #263a31 100%);
-  --orn-gold: #b39457;
-  --orn-text: #d9bd82;
-  --page-edge: #222b27;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+  --bg: #1c2623;
+  --surface: #25312d;
+  --surface-2: #2e3b36;
+  --ink: #ede8dc;
+  --ink-2: #c7c3b6;
+  --muted: #9da49c;
+  --line: #36443e;
+  --primary: #a3c7b2;
+  --primary-hover: #b6d4c2;
+  --primary-ink: #13201b;
+  --primary-soft: #2b3c35;
+  --sage-1: #587a67;
+  --sage-2: #3f5a4b;
+  --gold: #d2b274;
+  --gold-line: #6a5a3c;
+  --gold-soft: #332f24;
+  --gold-bright: #d6b46e;
+  --cream-pill: linear-gradient(#f0e3c4, #dcc795);
+  --card-shadow: 0 1px 1px rgba(0, 0, 0, 0.18), 0 12px 26px -14px rgba(0, 0, 0, 0.45);
+  --sky: linear-gradient(180deg, #17211f 0%, #1a2522 50%, #1c2623 88%);
+  --page: #1f2825;
+  --page-ink: #e6dfcf;
+  --orn-band: #2a3f37;
+  --hero-bg: linear-gradient(160deg, #587a67 0%, #3f5a4b 100%);
+  --orn-gold: #bf9f62;
+  --orn-text: #ddc38c;
+  --page-edge: #2c3833;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 8px 24px rgba(0, 0, 0, 0.2);
   color-scheme: dark;
 }
 
@@ -329,9 +329,7 @@ h3 {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: var(--bg);
   border-bottom: 1px solid var(--line);
   padding-top: env(safe-area-inset-top);
 }
@@ -1165,9 +1163,8 @@ h3 {
 }
 
 :root[data-theme="dark"] .counter {
-  background: #1f4a3f;
-  color: var(--ink);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+  background: linear-gradient(160deg, var(--sage-1), var(--sage-2));
+  color: #fffaf0;
 }
 
 .counter.is-pulse {
@@ -1536,10 +1533,21 @@ h3 {
   width: 36px;
   height: 36px;
   border: 1px solid var(--gold-line);
-  border-radius: 10px;
-  transform: rotate(45deg);
   color: var(--gold);
-  font-size: 0.85rem;
+  font-size: 0.9rem;
+  position: relative;
+  isolation: isolate;
+  border: 0;
+}
+.surah-no::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  z-index: -1;
+  border: 1px solid var(--gold-line);
+  border-radius: 7px;
+  background: var(--gold-soft);
+  transform: rotate(45deg);
 }
 
 .surah-no {
@@ -2168,9 +2176,9 @@ h3 {
 }
 .hero-branch {
   position: absolute;
-  top: calc(env(safe-area-inset-top) + 50px);
-  left: -18px;
-  width: 104px;
+  top: calc(env(safe-area-inset-top) + 56px);
+  left: -16px;
+  width: 78px;
   opacity: 0.9;
   transform: rotate(4deg);
 }
@@ -2699,4 +2707,60 @@ h3 {
 }
 .quick-card.is-tasbeeh .quick-text {
   padding-inline-end: 40px;
+}
+
+/* زخارف خلفية الرئيسية: ورديات هندسية خافتة في أماكن محددة */
+.home {
+  position: relative;
+  overflow-x: clip;
+}
+.home-body {
+  position: relative;
+  isolation: isolate;
+}
+.home-body::before,
+.home-body::after,
+.home-hero .home-head::before,
+.home-hero .home-head::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  background: url("/art/rosette.svg") center / contain no-repeat;
+  pointer-events: none;
+}
+/* وردة نصفية على حافة الشاشة بجانب التحية */
+.home-hero .home-head::before {
+  top: -6px;
+  right: -76px;
+  width: 130px;
+  height: 130px;
+  opacity: 0.75;
+}
+.home-hero .home-head::after {
+  top: 34px;
+  left: -64px;
+  width: 100px;
+  height: 100px;
+  opacity: 0.6;
+}
+/* وردة كبيرة خلف قسم الأذكار الأخرى، ووردة صغيرة قرب بطاقة الصدقة */
+.home-body::before {
+  top: 300px;
+  right: -110px;
+  width: 210px;
+  height: 210px;
+  opacity: 0.7;
+}
+.home-body::after {
+  bottom: 120px;
+  left: -90px;
+  width: 180px;
+  height: 180px;
+  opacity: 0.65;
+}
+:root[data-theme="dark"] .home-body::before,
+:root[data-theme="dark"] .home-body::after,
+:root[data-theme="dark"] .home-hero .home-head::before,
+:root[data-theme="dark"] .home-hero .home-head::after {
+  opacity: 0.3;
 }
