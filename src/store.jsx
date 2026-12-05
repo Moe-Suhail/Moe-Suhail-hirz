@@ -1,8 +1,11 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { Capacitor, registerPlugin } from "@capacitor/core";
 import { surahMeta } from "./data";
 import { dhikrCollections, eveningItems, fetchAllDhikr, fetchQuranChapters, morningItems } from "./services/islamicApi";
 import { read, write } from "./lib/storage";
 import { todayKey } from "./lib/text";
+
+const Bars = registerPlugin("Bars");
 
 const StoreContext = createContext(null);
 
@@ -96,6 +99,7 @@ export function StoreProvider({ children }) {
       const dark = settings.theme === "dark" || (settings.theme === "system" && media.matches);
       root.dataset.theme = dark ? "dark" : "light";
       document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#1c2623" : "#f4f0e8");
+      if (Capacitor.isNativePlatform()) Bars.set({ dark }).catch(() => {});
     };
     apply();
     root.style.setProperty("--text-scale", settings.textScale);

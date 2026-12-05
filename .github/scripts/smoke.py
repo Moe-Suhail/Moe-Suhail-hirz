@@ -48,3 +48,18 @@ go("/", "11-home-again")
 js("window.scrollTo(0, 900)"); time.sleep(2); shot("12-home-scrolled")
 subprocess.run(["adb", "shell", "cmd", "uimode", "night", "yes"]); time.sleep(6); shot("13-dark")
 subprocess.run(["adb", "shell", "cmd", "uimode", "night", "no"]); time.sleep(3)
+
+# Search: the keyboard must stay open while typing.
+go("/", "14-before-search", 4)
+js("document.querySelector('button[aria-label=\"بحث\"]').click()")
+time.sleep(2)
+r = js("(() => { const i = document.querySelector('input[type=search], .sheet input'); if (!i) return null;"
+       " const b = i.getBoundingClientRect(); return [ (b.left + b.width / 2) * devicePixelRatio,"
+       " (b.top + b.height / 2) * devicePixelRatio ]; })()")
+print("search input at", r)
+if r:
+    subprocess.run(["adb", "shell", "input", "tap", str(int(r[0])), str(int(r[1]))]); time.sleep(2)
+    subprocess.run(["adb", "shell", "input", "text", "rahma"]); time.sleep(3)
+    shot("15-search-typing")
+    print("keyboard:", subprocess.run(["adb", "shell", "dumpsys input_method | grep -m1 mInputShown"],
+                                      capture_output=True, text=True).stdout.strip())

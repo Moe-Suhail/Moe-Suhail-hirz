@@ -60,7 +60,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Try it on an emulator
+      - name: Try it on Android API 34
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -68,7 +68,17 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: bash .github/scripts/smoke.sh out/hirz-debug.apk out/shots
+          script: bash .github/scripts/smoke.sh out/hirz-debug.apk out/shots/api34
+
+      - name: Try it on Android API 35
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: bash .github/scripts/smoke.sh out/hirz-debug.apk out/shots/api35
 
       - name: Upload to a draft release
         if: always()
@@ -76,7 +86,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete android-build --yes --cleanup-tag 2>/dev/null || true
-          (cd out/shots && zip -q ../shots.zip *) || true
+          (cd out/shots && zip -qr ../shots.zip .) || true
           gh release create android-build --draft --title "Android build ${{ github.run_number }}" \
             --notes "Build ${{ github.run_number }} from ${{ github.sha }}" \
             $(ls out/*.apk out/apksigner.jar out/shots.zip 2>/dev/null)
