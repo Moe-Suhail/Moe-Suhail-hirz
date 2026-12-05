@@ -2778,6 +2778,38 @@ h3 {
   transform: none;
 }
 
+.setting-note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.7;
+}
+
+.setting-note.is-first {
+  margin: 0 0 10px;
+}
+
+.offline-bar {
+  height: 6px;
+  margin-bottom: 10px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--line);
+}
+
+.offline-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+  transition: width 0.3s ease;
+}
+
+.offline-btn {
+  width: 100%;
+  justify-content: center;
+}
+
 .settings-foot {
   margin: 18px 0 0;
   text-align: center;

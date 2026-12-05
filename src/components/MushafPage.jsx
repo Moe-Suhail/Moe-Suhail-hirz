@@ -1,5 +1,5 @@
 import React, { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { fetchMushafPage, MUSHAF_FONT_URL } from "../services/islamicApi";
+import { fetchMushafFont, fetchMushafPage } from "../services/islamicApi";
 import { toArabicDigits } from "../lib/text";
 import SurahBanner from "./SurahBanner.jsx";
 
@@ -17,9 +17,8 @@ export function loadMushafPage(page) {
     pageCache.set(page, job);
   }
   if (!fontCache.has(page) && typeof FontFace !== "undefined") {
-    const face = new FontFace(`mushaf-p${page}`, `url(${MUSHAF_FONT_URL(page)}) format("woff2")`, { display: "block" });
-    const job = face
-      .load()
+    const job = fetchMushafFont(page)
+      .then((bytes) => new FontFace(`mushaf-p${page}`, bytes, { display: "block" }).load())
       .then((loaded) => document.fonts.add(loaded))
       .catch((error) => {
         fontCache.delete(page);

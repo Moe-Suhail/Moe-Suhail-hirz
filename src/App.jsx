@@ -10,7 +10,9 @@ import QuranIndex from "./pages/QuranIndex.jsx";
 import QuranReader from "./pages/QuranReader.jsx";
 import Tasbeeh from "./pages/Tasbeeh.jsx";
 import Favorites from "./pages/Favorites.jsx";
-import { StoreProvider } from "./store.jsx";
+import { StoreProvider, useStore } from "./store.jsx";
+import { onReminderOpened, scheduleReminders } from "./lib/reminders";
+import { refreshGeo } from "./lib/prayer";
 
 const TITLES = [
   [/^\/$/, "حِرز | أذكار الصباح والمساء والقرآن الكريم"],
@@ -47,6 +49,30 @@ function RouteEffects() {
       handler.then((h) => h.remove());
     };
   }, [navigate]);
+
+  // روابط hirz://open/... تفتح الصفحة المطلوبة، مثل hirz://open/adhkar/morning
+  const { settings, updateSettings } = useStore();
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return undefined;
+    const handler = CapacitorApp.addListener("appUrlOpen", ({ url }) => {
+      const m = /^hirz:\/\/open(\/[^?#]*)?(?:\?([^#]*))?/.exec(url || "");
+      if (!m) return;
+      const theme = new URLSearchParams(m[2] || "").get("theme");
+      if (theme === "light" || theme === "dark") updateSettings({ theme });
+      navigate(m[1] || "/");
+    });
+    const stopReminder = onReminderOpened((path) => navigate(path));
+    return () => {
+      handler.then((h) => h.remove());
+      stopReminder();
+    };
+  }, [navigate, updateSettings]);
+
+  // مواعيد التذكير تتبع أوقات الصلاة، فنحدّثها كل مرة يُفتح التطبيق.
+  useEffect(() => {
+    if (!settings.reminders) return;
+    refreshGeo().then(() => scheduleReminders()).catch(() => {});
+  }, [settings.reminders]);
 
   return null;
 }

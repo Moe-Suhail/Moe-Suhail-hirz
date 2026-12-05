@@ -85,35 +85,49 @@ def masked(img, radius_ratio):
     return out
 
 
-for name, d in DENSITIES.items():
-    folder = RES / f"mipmap-{name}"
-    fg = round(108 * d)
-    # Adaptive icon layers: the safe zone is the middle 66 of 108 dp.
-    placed(fg, 0.56).save(folder / "ic_launcher_foreground.png")
-    patterned(fg, round(fg / 3), 1.7 * d, 0.6).convert("RGB").save(folder / "ic_launcher_background.png")
-    mono = placed(fg, 0.56)
-    alpha = mono.getchannel("A")
-    white = Image.new("RGBA", mono.size, (255, 255, 255, 255))
-    white.putalpha(alpha)
-    white.save(folder / "ic_launcher_monochrome.png")
-    # Legacy icons for launchers without adaptive icon support.
-    legacy = round(48 * d)
-    base = patterned(legacy * 4, round(legacy * 4 / 2.2), 6.4 * d, 0.6)
-    base.alpha_composite(placed(legacy * 4, 0.7))
-    masked(base, 0.18).resize((legacy, legacy), Image.LANCZOS).save(folder / "ic_launcher.png")
-    masked(base, 0.5).resize((legacy, legacy), Image.LANCZOS).save(folder / "ic_launcher_round.png")
-
-# Android 12+ splash icon: 240 dp canvas, shown inside a 160 dp circle.
-placed(960, 0.42).save(RES / "drawable/splash_logo.png")
-
-# Full-screen splash for older Android versions.
-for orient, (w, h) in {"port": (1080, 1920), "land": (1920, 1080)}.items():
+def notification_icons():
+    """Small status-bar icon: the logo as a plain white silhouette, 24 dp."""
     for name, d in DENSITIES.items():
-        sw, sh = round(w * d / 3), round(h * d / 3)
-        img = Image.new("RGBA", (sw, sh), CREAM)
-        side = round(min(sw, sh) * 0.34)
-        logo = placed(side, 1.0)
-        img.alpha_composite(logo, ((sw - side) // 2, (sh - side) // 2))
-        img.convert("RGB").save(RES / f"drawable-{orient}-{name}/splash.png", optimize=True)
-        if orient == "port" and name == "xxhdpi":
-            img.convert("RGB").save(RES / "drawable/splash.png", optimize=True)
+        folder = RES / f"drawable-{name}"
+        folder.mkdir(exist_ok=True)
+        side = round(24 * d)
+        mono = placed(side * 4, 0.86)
+        white = Image.new("RGBA", mono.size, (255, 255, 255, 255))
+        white.putalpha(mono.getchannel("A"))
+        white.resize((side, side), Image.LANCZOS).save(folder / "ic_stat_hirz.png")
+
+
+if __name__ == "__main__":
+    for name, d in DENSITIES.items():
+        folder = RES / f"mipmap-{name}"
+        fg = round(108 * d)
+        # Adaptive icon layers: the safe zone is the middle 66 of 108 dp.
+        placed(fg, 0.56).save(folder / "ic_launcher_foreground.png")
+        patterned(fg, round(fg / 3), 1.7 * d, 0.6).convert("RGB").save(folder / "ic_launcher_background.png")
+        mono = placed(fg, 0.56)
+        alpha = mono.getchannel("A")
+        white = Image.new("RGBA", mono.size, (255, 255, 255, 255))
+        white.putalpha(alpha)
+        white.save(folder / "ic_launcher_monochrome.png")
+        # Legacy icons for launchers without adaptive icon support.
+        legacy = round(48 * d)
+        base = patterned(legacy * 4, round(legacy * 4 / 2.2), 6.4 * d, 0.6)
+        base.alpha_composite(placed(legacy * 4, 0.7))
+        masked(base, 0.18).resize((legacy, legacy), Image.LANCZOS).save(folder / "ic_launcher.png")
+        masked(base, 0.5).resize((legacy, legacy), Image.LANCZOS).save(folder / "ic_launcher_round.png")
+
+    # Android 12+ splash icon: 240 dp canvas, shown inside a 160 dp circle.
+    placed(960, 0.42).save(RES / "drawable/splash_logo.png")
+
+    # Full-screen splash for older Android versions.
+    for orient, (w, h) in {"port": (1080, 1920), "land": (1920, 1080)}.items():
+        for name, d in DENSITIES.items():
+            sw, sh = round(w * d / 3), round(h * d / 3)
+            img = Image.new("RGBA", (sw, sh), CREAM)
+            side = round(min(sw, sh) * 0.34)
+            logo = placed(side, 1.0)
+            img.alpha_composite(logo, ((sw - side) // 2, (sh - side) // 2))
+            img.convert("RGB").save(RES / f"drawable-{orient}-{name}/splash.png", optimize=True)
+            if orient == "port" and name == "xxhdpi":
+                img.convert("RGB").save(RES / "drawable/splash.png", optimize=True)
+    notification_icons()
