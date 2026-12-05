@@ -1,3 +1,21 @@
+/* الأرقام العربية بخط أميري، أجمل وأقرب لأرقام المصاحف من أرقام الخط العام */
+@font-face {
+  font-family: "Hirz Digits";
+  src: url("../node_modules/@fontsource/amiri/files/amiri-arabic-400-normal.woff2") format("woff2");
+  font-weight: 100 500;
+  font-display: swap;
+  unicode-range: U+0660-0669, U+06F0-06F9;
+  size-adjust: 112%;
+}
+@font-face {
+  font-family: "Hirz Digits";
+  src: url("../node_modules/@fontsource/amiri/files/amiri-arabic-700-normal.woff2") format("woff2");
+  font-weight: 600 900;
+  font-display: swap;
+  unicode-range: U+0660-0669, U+06F0-06F9;
+  size-adjust: 112%;
+}
+
 /* ───────────── الألوان والخطوط ───────────── */
 :root {
   --bg: #f5f1e8;
@@ -25,8 +43,8 @@
   --radius-sm: 12px;
   --tabbar-h: 64px;
   --hero-bg: radial-gradient(130% 90% at 100% 0%, #1d6a5b 0%, #12493f 55%, #0e3b33 100%);
-  --font-ui: "Readex Pro", "Segoe UI", Tahoma, sans-serif;
-  --font-dhikr: "Amiri", "Traditional Arabic", serif;
+  --font-ui: "Hirz Digits", "Readex Pro", "Segoe UI", Tahoma, sans-serif;
+  --font-dhikr: "Hirz Digits", "Amiri", "Traditional Arabic", serif;
   --font-quran: "Amiri Quran", "Amiri", serif;
   --text-scale: 1;
   --quran-scale: 1;
@@ -738,28 +756,41 @@ h3 {
 }
 
 .dedication {
+  position: relative;
   margin-top: 28px;
-  padding: 28px 20px;
-  border: 1px solid var(--gold-line);
+  padding: 30px 20px;
   border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: inset 0 0 0 4px var(--surface), inset 0 0 0 5px var(--gold-soft);
+  background: var(--hero-bg);
+  color: rgba(244, 236, 216, 0.82);
   text-align: center;
-  color: var(--ink-2);
   font-family: var(--font-dhikr);
   font-size: 1.15rem;
   line-height: 1.9;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: inset 0 0 0 1px rgba(217, 181, 106, 0.35), inset 0 0 0 5px transparent, inset 0 0 0 6px rgba(217, 181, 106, 0.18);
+}
+
+.dedication::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("/ornaments/girih.svg") center / 64px 64px;
+  opacity: 0.12;
+  mask-image: radial-gradient(closest-side, transparent 35%, #000 100%);
+  -webkit-mask-image: radial-gradient(closest-side, transparent 35%, #000 100%);
 }
 
 .dedication-mark {
   display: block;
   margin-bottom: 6px;
-  color: var(--gold);
+  color: #d9b56a;
   font-size: 1.4rem;
 }
 
 .dedication-lead {
-  color: var(--ink);
+  color: #fbf4e2;
   font-weight: 700;
 }
 
@@ -768,7 +799,7 @@ h3 {
   flex-wrap: wrap;
   justify-content: center;
   gap: 0 28px;
-  color: var(--primary);
+  color: #e6c47e;
   font-weight: 700;
   font-size: 1.25rem;
 }
@@ -1168,13 +1199,15 @@ h3 {
 }
 
 .done-mark {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 76px;
-  height: 76px;
+  width: 88px;
+  height: 88px;
   border-radius: 50%;
-  background: var(--primary-soft);
-  color: var(--primary);
+  background: url("/ornaments/girih.svg") center / 44px 44px, var(--hero-bg);
+  color: #f4ecd8;
+  box-shadow: 0 0 0 4px var(--bg), 0 0 0 5px var(--gold-line);
 }
 
 .done-panel h1 {
@@ -2080,5 +2113,25 @@ h3 {
   }
   :root[data-theme="dark"] .home-hero {
     background: linear-gradient(#193a33, #13302a 70%, #0f2520);
+  }
+}
+
+/* في الرئيسية على الجوال: الشريط العلوي شفاف فوق الواجهة، والزخرفة تمتد حتى أعلى الشاشة */
+@media (max-width: 899px) {
+  .shell:has(.home-hero) {
+    position: relative;
+  }
+  .shell:has(.home-hero) .topbar,
+  :root[data-theme="dark"] .shell:has(.home-hero) .topbar {
+    position: absolute;
+    inset: 0 0 auto;
+    background: transparent;
+  }
+  .home-hero {
+    padding-top: calc(64px + env(safe-area-inset-top) + 6px);
+  }
+  .home-hero::before {
+    mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 92%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 92%);
   }
 }

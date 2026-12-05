@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, BookOpen, Check, CircleDot, Moon, Sun } from "lucide-react";
 import Ring from "../components/Ring.jsx";
@@ -6,10 +6,11 @@ import Dedication from "../components/Dedication.jsx";
 import { useStore } from "../store.jsx";
 import { ar, currentWird, formatDates } from "../lib/text";
 import { read } from "../lib/storage";
+import { refreshGeo } from "../lib/prayer";
 
 const WIRD = {
-  morning: { title: "أذكار الصباح", icon: Sun, hint: "ورد بداية اليوم، يُقرأ بعد صلاة الفجر" },
-  evening: { title: "أذكار المساء", icon: Moon, hint: "ورد آخر النهار، يُقرأ بعد صلاة العصر" }
+  morning: { title: "أذكار الصباح", icon: Sun, hint: "ورد بداية اليوم، من الفجر حتى الظهر" },
+  evening: { title: "أذكار المساء", icon: Moon, hint: "ورد آخر النهار، من الظهر حتى الفجر" }
 };
 
 function WirdCard({ id, primary }) {
@@ -54,7 +55,17 @@ function WirdCard({ id, primary }) {
 
 export default function Home() {
   const { collections, chapters, lastPage } = useStore();
-  const now = currentWird();
+  const [now, setNow] = useState(() => currentWird());
+  useEffect(() => {
+    let alive = true;
+    const update = () => alive && setNow(currentWird());
+    refreshGeo().then(update);
+    const timer = setInterval(update, 60000);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+    };
+  }, []);
   const other = now === "morning" ? "evening" : "morning";
   const dates = formatDates();
   const lastSurah = lastPage ? chapters.find((s) => lastPage >= (s.pageStart || 0) && lastPage <= (s.pageEnd || 0)) : null;

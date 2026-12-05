@@ -8,12 +8,15 @@ import "@fontsource/amiri/arabic-400.css";
 import "@fontsource/amiri/arabic-700.css";
 import "@fontsource/amiri-quran/arabic-400.css";
 import App from "./App.jsx";
+import { restoreSaved } from "./lib/storage";
 import "./styles.css";
 
-createRoot(document.getElementById("root")).render(
+restoreSaved().finally(() =>
+  createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <BrowserRouter>
       <App />
     </BrowserRouter>
   </React.StrictMode>
+  )
 );

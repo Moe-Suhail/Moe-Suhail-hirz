@@ -45,6 +45,8 @@ export function StoreProvider({ children }) {
   const [counts, setCounts] = useState(readCounts);
   const [countsDay, setCountsDay] = useState(todayKey);
   const [favorites, setFavorites] = useState(() => read("hirz-favorites", []));
+  // نسخة من نص كل ذكر أو سورة محفوظة، حتى تبقى المفضلة ظاهرة لو تغيّرت البيانات أو تعذّر الاتصال.
+  const [savedFavorites, setSavedFavorites] = useState(() => read("hirz-favorites-saved", {}));
   const [settings, setSettings] = useState(readSettings);
   const [lastPage, setLastPageState] = useState(() => Number(read("hirz-quran-page", 0)) || 0);
 
@@ -120,13 +122,65 @@ export function StoreProvider({ children }) {
     });
   }, []);
 
-  const toggleFavorite = useCallback((id) => {
-    setFavorites((current) => {
-      const next = current.includes(id) ? current.filter((x) => x !== id) : [...current, id];
-      write("hirz-favorites", next);
-      return next;
+  const snapshotOf = useCallback(
+    (id) => {
+      const item = items.find((i) => i.id === id);
+      if (item) {
+        return {
+          kind: "dhikr",
+          text: item.verses ? item.source : item.text,
+          collectionId: item.collectionId,
+          collectionLabel: item.collectionLabel,
+          order: item.order || 1
+        };
+      }
+      const surah = chapters.find((c) => c.id === id);
+      if (surah) {
+        return { kind: "surah", name: surah.name, revelation: surah.revelation, versesCount: surah.versesCount, pageStart: surah.pageStart };
+      }
+      return null;
+    },
+    [items, chapters]
+  );
+
+  const toggleFavorite = useCallback(
+    (id) => {
+      setFavorites((current) => {
+        const removing = current.includes(id);
+        const next = removing ? current.filter((x) => x !== id) : [...current, id];
+        write("hirz-favorites", next);
+        setSavedFavorites((saved) => {
+          const copy = { ...saved };
+          if (removing) delete copy[id];
+          else {
+            const snap = snapshotOf(id);
+            if (snap) copy[id] = snap;
+          }
+          write("hirz-favorites-saved", copy);
+          return copy;
+        });
+        return next;
+      });
+    },
+    [snapshotOf]
+  );
+
+  // المفضلة القديمة التي ليس لها نسخة محفوظة نكمّلها عند توفر البيانات.
+  useEffect(() => {
+    const missing = favorites.filter((id) => !savedFavorites[id]);
+    if (!missing.length) return;
+    const added = {};
+    missing.forEach((id) => {
+      const snap = snapshotOf(id);
+      if (snap) added[id] = snap;
     });
-  }, []);
+    if (!Object.keys(added).length) return;
+    setSavedFavorites((saved) => {
+      const copy = { ...saved, ...added };
+      write("hirz-favorites-saved", copy);
+      return copy;
+    });
+  }, [favorites, savedFavorites, snapshotOf]);
 
   const updateSettings = useCallback((patch) => setSettings((s) => ({ ...s, ...patch })), []);
 
@@ -152,6 +206,7 @@ export function StoreProvider({ children }) {
       chapters,
       counts,
       favorites,
+      savedFavorites,
       settings,
       lastPage,
       increment,
@@ -161,7 +216,7 @@ export function StoreProvider({ children }) {
       setLastPage,
       progressOf
     }),
-    [collections, items, remoteState, chapters, counts, favorites, settings, lastPage, increment, resetItems, toggleFavorite, updateSettings, setLastPage, progressOf]
+    [collections, items, remoteState, chapters, counts, favorites, savedFavorites, settings, lastPage, increment, resetItems, toggleFavorite, updateSettings, setLastPage, progressOf]
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

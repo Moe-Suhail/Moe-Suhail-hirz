@@ -1,3 +1,4 @@
+import { savedGeo, wirdAt } from "./prayer";
 const ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩";
 
 export function toArabicDigits(value) {
@@ -75,10 +76,9 @@ export function todayKey(date = new Date()) {
   return `${date.getFullYear()}-${m}-${d}`;
 }
 
-// الصباح من الفجر تقريبًا حتى العصر، وما بعده للمساء.
+// الصباح من الفجر حتى قبل الظهر، والمساء من الظهر حتى قبل الفجر، حسب مواقيت مدينة الزائر.
 export function currentWird(date = new Date()) {
-  const h = date.getHours();
-  return h >= 3 && h < 15 ? "morning" : "evening";
+  return wirdAt(savedGeo(), date);
 }
 
 export function formatDates(date = new Date()) {

@@ -5,9 +5,18 @@ import { useStore } from "../store.jsx";
 import { excerpt, toArabicDigits } from "../lib/text";
 
 export default function Favorites() {
-  const { favorites, items, chapters, toggleFavorite } = useStore();
-  const adhkar = items.filter((i) => favorites.includes(i.id));
-  const surahs = chapters.filter((s) => favorites.includes(s.id));
+  const { favorites, savedFavorites, items, chapters, toggleFavorite } = useStore();
+  const adhkar = [];
+  const surahs = [];
+  favorites.forEach((id) => {
+    const item = items.find((i) => i.id === id);
+    const surah = chapters.find((c) => c.id === id);
+    const saved = savedFavorites[id];
+    if (item) adhkar.push(item);
+    else if (surah) surahs.push(surah);
+    else if (saved?.kind === "dhikr") adhkar.push({ id, text: saved.text, collectionId: saved.collectionId, collectionLabel: saved.collectionLabel, order: saved.order });
+    else if (saved?.kind === "surah") surahs.push({ id, ...saved });
+  });
   const empty = !adhkar.length && !surahs.length;
 
   return (
