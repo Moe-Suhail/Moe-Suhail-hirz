@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Check } from "lucide-react";
 import { useStore } from "../store.jsx";
-import { itemsLabel } from "../lib/text";
+import { ar, itemsLabel } from "../lib/text";
 
 const DUA_COLLECTIONS = ["istikhara", "rain-thunder", "distress", "ease", "extra-protection"];
 
@@ -28,7 +28,7 @@ export default function AdhkarIndex() {
                 <p>{itemsLabel(c.count)}</p>
               </div>
               <span className={`collection-progress${p.complete ? " is-done" : ""}`}>
-                {p.complete ? <Check size={16} aria-label="مكتملة" /> : `${p.done}/${p.total}`}
+                {p.complete ? <Check size={16} aria-label="مكتملة" /> : `${ar(p.done)} من ${ar(p.total)}`}
               </span>
             </Link>
           );

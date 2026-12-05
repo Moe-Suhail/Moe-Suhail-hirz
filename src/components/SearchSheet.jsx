@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Sheet from "./Sheet.jsx";
 import { useStore } from "../store.jsx";
-import { excerpt, matches, normalize } from "../lib/text";
+import { excerpt, matches, normalize, toArabicDigits } from "../lib/text";
 
 export default function SearchSheet({ open, onClose }) {
   const { items, chapters, collections } = useStore();
@@ -62,7 +62,7 @@ export default function SearchSheet({ open, onClose }) {
                 <Link key={s.id} to={`/quran/page/${s.pageStart || 1}`} onClick={close} className="result">
                   <strong>سورة {s.name}</strong>
                   <span>
-                    {s.revelation} · {s.versesCount} آية
+                    {s.revelation} · {toArabicDigits(s.versesCount)} آية
                   </span>
                 </Link>
               ))}

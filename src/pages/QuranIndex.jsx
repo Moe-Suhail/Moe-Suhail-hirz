@@ -23,7 +23,7 @@ export default function QuranIndex() {
         <BookOpen size={22} aria-hidden="true" />
         <div>
           <h2>{lastPage ? "تابع من حيث توقفت" : "ابدأ من الفاتحة"}</h2>
-          <p>{lastPage ? `${lastSurah ? `سورة ${lastSurah.name}، ` : ""}صفحة ${lastPage}` : "صفحة 1"}</p>
+          <p>{lastPage ? `${lastSurah ? `سورة ${lastSurah.name}، ` : ""}صفحة ${toArabicDigits(lastPage)}` : "صفحة ١"}</p>
         </div>
         <ArrowLeft size={18} aria-hidden="true" />
       </Link>
@@ -39,7 +39,7 @@ export default function QuranIndex() {
             {JUZ_START_PAGES.map((p, i) => (
               <button key={p} type="button" onClick={() => go(p)}>
                 <strong>{toArabicDigits(i + 1)}</strong>
-                <span>صفحة {p}</span>
+                <span>صفحة {toArabicDigits(p)}</span>
               </button>
             ))}
           </div>

@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Heart } from "lucide-react";
 import { useStore } from "../store.jsx";
-import { excerpt } from "../lib/text";
+import { excerpt, toArabicDigits } from "../lib/text";
 
 export default function Favorites() {
   const { favorites, items, chapters, toggleFavorite } = useStore();
@@ -55,7 +55,7 @@ export default function Favorites() {
                 <Link to={`/quran/page/${s.pageStart || 1}`}>
                   <strong>سورة {s.name}</strong>
                   <span>
-                    {s.revelation} · {s.versesCount} آية
+                    {s.revelation} · {toArabicDigits(s.versesCount)} آية
                   </span>
                 </Link>
                 <button type="button" className="icon-btn fav-btn is-on" onClick={() => toggleFavorite(s.id)} aria-label="إزالة من المفضلة">

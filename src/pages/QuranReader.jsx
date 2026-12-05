@@ -157,7 +157,9 @@ export default function QuranReader() {
         <button type="button" className="icon-btn" onClick={() => flip(-1)} disabled={page <= 1} aria-label="الصفحة السابقة" tabIndex={chrome ? 0 : -1}>
           <ChevronRight size={22} />
         </button>
-        <span className="reader-hint">اسحب يمينًا أو يسارًا للتقليب</span>
+        <span className="reader-hint">
+          {surah ? `سورة ${surah.name} · ` : ""}صفحة {toArabicDigits(page)} من ٦٠٤
+        </span>
         <button type="button" className="icon-btn" onClick={() => flip(1)} disabled={page >= 604} aria-label="الصفحة التالية" tabIndex={chrome ? 0 : -1}>
           <ChevronLeft size={22} />
         </button>

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { tasbeehPhrases } from "../data";
 import { buzz, read, write } from "../lib/storage";
+import { ar } from "../lib/text";
 
 const TARGETS = [33, 100, 0];
 
@@ -60,26 +61,26 @@ export default function Tasbeeh() {
         ))}
       </div>
 
-      <button type="button" className="bead" onClick={tap} aria-label={`${phrase}، العدد ${count}`}>
+      <button type="button" className="bead" onClick={tap} aria-label={`${phrase}، العدد ${ar(count)}`}>
         <svg viewBox="0 0 200 200" aria-hidden="true">
           <circle className="bead-track" cx="100" cy="100" r="92" />
           {target > 0 && <circle className="bead-value" cx="100" cy="100" r="92" style={{ strokeDashoffset: 578 * (1 - ratio) }} />}
         </svg>
         <span className="bead-phrase dhikr-font">{phrase}</span>
-        <span className="bead-count">{target ? lap : count}</span>
-        {target > 0 && <span className="bead-target">من {target}</span>}
+        <span className="bead-count">{ar(target ? lap : count)}</span>
+        {target > 0 && <span className="bead-target">من {ar(target)}</span>}
       </button>
 
       <p className="tasbeeh-stats">
-        {rounds > 0 && <span>أتممت {rounds} {rounds === 1 ? "دورة" : rounds === 2 ? "دورتين" : "دورات"}</span>}
-        <span>مجموع اليوم: {total}</span>
+        {rounds > 0 && <span>{rounds === 1 ? "أتممت دورة" : rounds === 2 ? "أتممت دورتين" : `أتممت ${ar(rounds)} دورات`}</span>}
+        <span>مجموع اليوم: {ar(total)}</span>
       </p>
 
       <div className="tasbeeh-tools">
         <div className="segmented" role="radiogroup" aria-label="عدد الدورة">
           {TARGETS.map((t) => (
             <button key={t} type="button" role="radio" aria-checked={target === t} className={target === t ? "is-on" : ""} onClick={() => setState((s) => ({ ...s, target: t, count: 0 }))}>
-              {t || "مفتوح"}
+              {t ? ar(t) : "مفتوح"}
             </button>
           ))}
         </div>

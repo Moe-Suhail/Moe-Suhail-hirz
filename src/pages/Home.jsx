@@ -4,12 +4,12 @@ import { ArrowLeft, BookOpen, Check, CircleDot, Moon, Sun } from "lucide-react";
 import Ring from "../components/Ring.jsx";
 import Dedication from "../components/Dedication.jsx";
 import { useStore } from "../store.jsx";
-import { currentWird, formatDates, itemsLabel } from "../lib/text";
+import { ar, currentWird, formatDates } from "../lib/text";
 import { read } from "../lib/storage";
 
 const WIRD = {
-  morning: { title: "أذكار الصباح", icon: Sun, hint: "من بعد الفجر إلى ما قبل الظهر أفضل وقتها" },
-  evening: { title: "أذكار المساء", icon: Moon, hint: "من بعد العصر إلى ما قبل النوم أفضل وقتها" }
+  morning: { title: "أذكار الصباح", icon: Sun, hint: "ورد بداية اليوم، يُقرأ بعد صلاة الفجر" },
+  evening: { title: "أذكار المساء", icon: Moon, hint: "ورد آخر النهار، يُقرأ بعد صلاة العصر" }
 };
 
 function WirdCard({ id, primary }) {
@@ -18,7 +18,7 @@ function WirdCard({ id, primary }) {
   const w = WIRD[id];
   const Icon = w.icon;
   const position = Number(read(`hirz-dhikr-index-${id}`, 0)) || 0;
-  const action = p.complete ? "تمّت اليوم" : p.done > 0 ? `أكمل من الذكر ${Math.max(position + 1, 1)}` : "ابدأ الآن";
+  const action = p.complete ? "تمّت اليوم" : p.done > 0 ? `أكمل من الذكر ${ar(Math.max(position + 1, 1))}` : "ابدأ الآن";
 
   return (
     <Link to={`/adhkar/${id}`} className={`wird-card${primary ? " is-primary" : ""}${p.complete ? " is-done" : ""}`}>
@@ -36,8 +36,8 @@ function WirdCard({ id, primary }) {
         </span>
       </div>
       <Ring value={p.ratio} size={primary ? 92 : 64} stroke={primary ? 5 : 4}>
-        <strong>{p.done}</strong>
-        <small>من {p.total}</small>
+        <strong>{ar(p.done)}</strong>
+        <small>من {ar(p.total)}</small>
       </Ring>
     </Link>
   );
@@ -54,33 +54,34 @@ export default function Home() {
 
   return (
     <div className="page home">
-      <header className="home-head">
-        <p className="date-line">
-          <span>{dates.weekday}</span>
-          {dates.hijri && <span>{dates.hijri}</span>}
-          <span>{dates.greg}</span>
-        </p>
-        <h1>وردك اليومي</h1>
-      </header>
-
-      <div className="wird-grid">
+      <section className="home-hero">
+        <header className="home-head">
+          <p className="date-line">
+            <span>{dates.weekday}</span>
+            {dates.hijri && <span>{dates.hijri}</span>}
+            <span>{dates.greg}</span>
+          </p>
+          <h1>{now === "morning" ? "صباحك ذكر وطمأنينة" : "مساؤك ذكر وطمأنينة"}</h1>
+        </header>
         <WirdCard id={now} primary />
+      </section>
+
+      <div className="home-body">
         <WirdCard id={other} />
-      </div>
 
       <div className="quick-grid">
         <Link to={lastPage ? `/quran/page/${lastPage}` : "/quran"} className="quick-card">
           <BookOpen size={22} aria-hidden="true" />
           <div>
             <h3>{lastPage ? "تابع القراءة" : "القرآن الكريم"}</h3>
-            <p>{lastPage ? `${lastSurah ? `سورة ${lastSurah.name}، ` : ""}صفحة ${lastPage}` : "المصحف كاملًا صفحة بصفحة"}</p>
+            <p>{lastPage ? `${lastSurah ? `سورة ${lastSurah.name}، ` : ""}صفحة ${ar(lastPage)}` : "المصحف كاملًا صفحة بصفحة"}</p>
           </div>
         </Link>
         <Link to="/tasbeeh" className="quick-card">
           <CircleDot size={22} aria-hidden="true" />
           <div>
             <h3>السبحة</h3>
-            <p>{tasbeeh?.date === new Date().toDateString() && tasbeeh.total ? `سبّحت اليوم ${tasbeeh.total} مرة` : "عدّاد بسيط للتسبيح"}</p>
+            <p>{tasbeeh?.date === new Date().toDateString() && tasbeeh.total ? `سبّحت اليوم ${ar(tasbeeh.total)} مرة` : "عدّاد بسيط للتسبيح"}</p>
           </div>
         </Link>
       </div>
@@ -103,7 +104,8 @@ export default function Home() {
         </section>
       )}
 
-      <Dedication />
+        <Dedication />
+      </div>
     </div>
   );
 }

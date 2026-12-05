@@ -4,7 +4,7 @@ import { ArrowRight, Check, ChevronLeft, ChevronRight, Heart, ListOrdered, Rotat
 import Sheet from "../components/Sheet.jsx";
 import { isCountable, useStore } from "../store.jsx";
 import { buzz, read, write } from "../lib/storage";
-import { excerpt, timesLabel, toArabicDigits } from "../lib/text";
+import { ar, excerpt, timesLabel, toArabicDigits } from "../lib/text";
 
 function DhikrBody({ item }) {
   if (item.verses) {
@@ -165,7 +165,7 @@ export default function AdhkarReader() {
             <>
               <h1>وصلت إلى آخر الأذكار</h1>
               <p>
-                أكملت {progress.done} من {progress.total}، وبقي {progress.total - progress.done} لم يكتمل عدّها.
+                أكملت {ar(progress.done)} من {ar(progress.total)}، وبقي {ar(progress.total - progress.done)} لم يكتمل عدّها.
               </p>
               <button
                 type="button"
@@ -226,7 +226,7 @@ export default function AdhkarReader() {
       <div className="dhikr-stage">
         <div className="dhikr-position">
           <span>
-            {safeIndex + 1} من {list.length}
+            {ar(safeIndex + 1)} من {ar(list.length)}
           </span>
           {countable && <span className="dhikr-times">{timesLabel(target)}</span>}
           <button type="button" className={`icon-btn fav-btn${fav ? " is-on" : ""}`} onClick={() => toggleFavorite(item.id)} aria-pressed={fav} aria-label={fav ? "إزالة من المفضلة" : "إضافة إلى المفضلة"}>
@@ -236,11 +236,11 @@ export default function AdhkarReader() {
 
         <article key={item.id} className={`dhikr-card is-${direction}${complete ? " is-complete" : ""}`} onClick={(e) => !e.target.closest("button, a, details") && tap()}>
           <DhikrBody item={item} />
-          {item.source && <p className="dhikr-source">{item.source}</p>}
+          {item.source && <p className="dhikr-source">{ar(item.source)}</p>}
           {item.note && (
             <details className="dhikr-virtue">
               <summary>{item.kind === "guidance" ? "شرح" : "فضل الذكر"}</summary>
-              <p>{item.note}</p>
+              <p>{ar(item.note)}</p>
             </details>
           )}
         </article>
@@ -251,14 +251,14 @@ export default function AdhkarReader() {
           <ChevronRight size={24} />
         </button>
 
-        <button type="button" className={`counter${pulse ? " is-pulse" : ""}${complete ? " is-complete" : ""}`} onClick={tap} aria-label={countable ? (complete ? "تم، انتقل للتالي" : `اضغط للعد، باقي ${remaining}`) : "التالي"}>
+        <button type="button" className={`counter${pulse ? " is-pulse" : ""}${complete ? " is-complete" : ""}`} onClick={tap} aria-label={countable ? (complete ? "تم، انتقل للتالي" : `اضغط للعد، باقي ${ar(remaining)}`) : "التالي"}>
           {countable ? (
             <>
               <svg viewBox="0 0 100 100" aria-hidden="true">
                 <circle className="counter-track" cx="50" cy="50" r="46" />
                 <circle className="counter-value" cx="50" cy="50" r="46" style={{ strokeDashoffset: 289 * (1 - count / target) }} />
               </svg>
-              <span className="counter-num">{complete ? <Check size={30} /> : remaining}</span>
+              <span className="counter-num">{complete ? <Check size={30} /> : ar(remaining)}</span>
               <span className="counter-sub">{complete ? "تم" : target > 1 ? "باقي" : "اضغط"}</span>
             </>
           ) : (
@@ -274,7 +274,7 @@ export default function AdhkarReader() {
       <Sheet open={listOpen} onClose={() => setListOpen(false)} title={collection?.label || "الأذكار"} wide>
         {progress.total > 0 && (
           <p className="muted sheet-note">
-            أتممت {progress.done} من {progress.total} اليوم.
+            أتممت {ar(progress.done)} من {ar(progress.total)} اليوم.
           </p>
         )}
         <ol className="dhikr-index">
@@ -290,9 +290,9 @@ export default function AdhkarReader() {
                     go(n);
                   }}
                 >
-                  <span className="idx-no">{done ? <Check size={14} /> : n + 1}</span>
-                  <span className="idx-text">{excerpt(i.verses ? i.source || i.text : i.text, 10)}</span>
-                  {isCountable(i) && i.target > 1 && <span className="idx-times">×{i.target}</span>}
+                  <span className="idx-no">{done ? <Check size={14} /> : ar(n + 1)}</span>
+                  <span className="idx-text">{ar(excerpt(i.verses ? i.source || i.text : i.text, 10))}</span>
+                  {isCountable(i) && i.target > 1 && <span className="idx-times">×{ar(i.target)}</span>}
                 </button>
               </li>
             );

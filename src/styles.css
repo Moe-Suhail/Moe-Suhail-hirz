@@ -14,13 +14,17 @@
   --gold: #9c7634;
   --gold-line: #d9c49a;
   --gold-soft: #f4ebd8;
-  --page: #fffbf2;
-  --page-ink: #1b1b18;
+  --page: #fdf8ea;
+  --page-ink: #1b1a16;
+  --orn-band: #1f5a52;
+  --orn-gold: #b0883a;
+  --orn-text: #17443d;
   --page-edge: #e8dcc3;
   --shadow: 0 1px 2px rgba(41, 37, 26, 0.05), 0 6px 20px rgba(41, 37, 26, 0.06);
   --radius: 18px;
   --radius-sm: 12px;
   --tabbar-h: 64px;
+  --hero-bg: radial-gradient(130% 90% at 100% 0%, #1d6a5b 0%, #12493f 55%, #0e3b33 100%);
   --font-ui: "Readex Pro", "Segoe UI", Tahoma, sans-serif;
   --font-dhikr: "Amiri", "Traditional Arabic", serif;
   --font-quran: "Amiri Quran", "Amiri", serif;
@@ -46,6 +50,10 @@
   --gold-soft: #2a2519;
   --page: #121816;
   --page-ink: #ddd5c3;
+  --orn-band: #16332e;
+  --hero-bg: radial-gradient(130% 90% at 100% 0%, #1a3d35 0%, #13302a 55%, #0f2520 100%);
+  --orn-gold: #b39457;
+  --orn-text: #d9bd82;
   --page-edge: #222b27;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
   color-scheme: dark;
@@ -374,7 +382,20 @@ h3 {
 }
 
 .page-head h1 {
-  font-size: 1.75rem;
+  font-family: var(--font-dhikr);
+  font-size: 2.1rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.page-head::after {
+  content: "";
+  display: block;
+  width: 160px;
+  height: 16px;
+  margin-top: 6px;
+  background: url("/ornaments/divider.svg") right center / contain no-repeat;
+  opacity: 0.85;
 }
 
 .page-head p {
@@ -435,16 +456,42 @@ h3 {
 }
 
 /* ───────────── الصفحة الرئيسية ───────────── */
+.home {
+  padding-top: 0;
+}
+
+.home-hero {
+  position: relative;
+  margin: 0 -16px;
+  padding: 26px 16px 22px;
+  border-radius: 0 0 28px 28px;
+  background: var(--hero-bg);
+  color: #f4ecd8;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.home-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("/ornaments/girih.svg") center / 64px 64px;
+  opacity: 0.13;
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 85%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 85%);
+}
+
 .home-head {
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .date-line {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 14px;
-  color: var(--muted);
-  font-size: 0.9rem;
+  gap: 2px 12px;
+  color: rgba(244, 236, 216, 0.72);
+  font-size: 0.86rem;
 }
 
 .date-line span + span::before {
@@ -452,20 +499,44 @@ h3 {
   display: inline-block;
   width: 4px;
   height: 4px;
-  margin-inline-end: 14px;
+  margin-inline-end: 12px;
   border-radius: 50%;
-  background: var(--gold-line);
+  background: #d9b56a;
   vertical-align: middle;
 }
 
 .home-head h1 {
   margin-top: 6px;
-  font-size: 2rem;
+  font-family: var(--font-dhikr);
+  font-size: 2.1rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: #fbf4e2;
 }
 
-.wird-grid {
+.home-body {
   display: grid;
   gap: 12px;
+  margin-top: 16px;
+}
+
+.home-body .quick-grid {
+  margin-top: 0;
+}
+
+.home-body .home-section {
+  margin-top: 20px;
+}
+
+@media (min-width: 900px) {
+  .home-hero {
+    margin: 24px 0 0;
+    padding: 36px 36px 32px;
+    border-radius: 28px;
+  }
+  .home-head h1 {
+    font-size: 2.6rem;
+  }
 }
 
 .wird-card {
@@ -490,34 +561,15 @@ h3 {
 }
 
 .wird-card.is-primary {
-  padding: 26px 24px;
-  border: 0;
-  background:
-    radial-gradient(120% 140% at 100% 0%, rgba(255, 255, 255, 0.09), transparent 55%),
-    var(--primary);
-  color: var(--primary-ink);
-  overflow: hidden;
+  padding: 22px 20px;
+  border: 1px solid rgba(217, 181, 106, 0.35);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fbf4e2;
+  backdrop-filter: blur(4px);
 }
 
-.wird-card.is-primary::after {
-  content: "";
-  position: absolute;
-  inset-inline-start: -60px;
-  bottom: -90px;
-  width: 260px;
-  height: 260px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 50%;
-  box-shadow: 0 0 0 28px rgba(255, 255, 255, 0.03), 0 0 0 56px rgba(255, 255, 255, 0.025);
-  pointer-events: none;
-}
-
-:root[data-theme="dark"] .wird-card.is-primary {
-  background:
-    radial-gradient(120% 140% at 100% 0%, rgba(125, 191, 166, 0.14), transparent 55%),
-    #17302a;
-  color: var(--ink);
-  border: 1px solid #23463c;
+.wird-card.is-primary:hover {
+  border-color: rgba(217, 181, 106, 0.7);
 }
 
 .wird-kicker {
@@ -539,7 +591,10 @@ h3 {
 }
 
 .wird-card.is-primary h2 {
-  font-size: 1.65rem;
+  font-family: var(--font-dhikr);
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.4;
 }
 
 .wird-hint {
@@ -560,15 +615,10 @@ h3 {
 
 .wird-card.is-primary .wird-action {
   margin-top: 16px;
-  padding: 8px 16px;
+  padding: 9px 18px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.14);
-  color: inherit;
-}
-
-:root[data-theme="dark"] .wird-card.is-primary .wird-action {
-  background: rgba(125, 191, 166, 0.16);
-  color: var(--primary);
+  background: #d9b56a;
+  color: #1b2a25;
 }
 
 .wird-card.is-done:not(.is-primary) .wird-action {
@@ -603,11 +653,11 @@ h3 {
 }
 
 .wird-card.is-primary .ring-track {
-  stroke: rgba(255, 255, 255, 0.16);
+  stroke: rgba(255, 255, 255, 0.14);
 }
 
 .wird-card.is-primary .ring-value {
-  stroke: #e6cf9c;
+  stroke: #d9b56a;
 }
 
 .ring-label {
@@ -617,12 +667,12 @@ h3 {
 }
 
 .ring-label strong {
-  font-size: 1.15rem;
+  font-size: 1.35rem;
   font-weight: 600;
 }
 
 .wird-card.is-primary .ring-label strong {
-  font-size: 1.6rem;
+  font-size: 1.9rem;
 }
 
 .ring-label small {
@@ -688,10 +738,12 @@ h3 {
 }
 
 .dedication {
-  margin-top: 40px;
+  margin-top: 28px;
   padding: 28px 20px;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  border: 1px solid var(--gold-line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 4px var(--surface), inset 0 0 0 5px var(--gold-soft);
   text-align: center;
   color: var(--ink-2);
   font-family: var(--font-dhikr);
@@ -721,14 +773,7 @@ h3 {
   font-size: 1.25rem;
 }
 
-@media (min-width: 720px) {
-  .wird-grid {
-    grid-template-columns: 1.6fr 1fr;
-  }
-  .home-head h1 {
-    font-size: 2.3rem;
-  }
-}
+
 
 /* ───────────── قوائم الأقسام ───────────── */
 .collection-list {
@@ -880,8 +925,8 @@ h3 {
 
 .dhikr-card {
   position: relative;
-  padding: 28px 22px 22px;
-  border: 1px solid var(--line);
+  padding: 34px 22px 22px;
+  border: 1px solid var(--gold-line);
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow);
@@ -889,6 +934,28 @@ h3 {
   user-select: none;
   -webkit-user-select: none;
   animation: card-in 0.28s ease both;
+}
+
+.dhikr-card::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid var(--gold-soft);
+  border-radius: calc(var(--radius) - 4px);
+  pointer-events: none;
+}
+
+.dhikr-card::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translateX(-50%) rotate(45deg);
+  background: var(--gold);
+  box-shadow: 0 0 0 4px var(--bg);
+  border-radius: 3px;
 }
 
 .dhikr-card.is-forward {
@@ -1559,7 +1626,7 @@ h3 {
   flex-direction: column;
   width: 100%;
   height: 100%;
-  padding: calc(10px + env(safe-area-inset-top)) 14px calc(10px + env(safe-area-inset-bottom));
+  padding: calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom));
   background: var(--page);
 }
 
@@ -1598,6 +1665,68 @@ h3 {
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 4px 6px;
+  border: clamp(14px, 4.2vw, 24px) solid transparent;
+  border-image: url("/ornaments/frame-light.svg") 32 round;
+}
+
+:root[data-theme="dark"] .mushaf-frame {
+  border-image-source: url("/ornaments/frame-dark.svg");
+}
+
+.surah-banner {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 94%;
+}
+
+.surah-banner svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.sb-band {
+  fill: var(--orn-band);
+}
+
+.sb-line {
+  fill: none;
+  stroke: var(--orn-gold);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.sb-medallion {
+  fill: var(--page);
+  stroke: var(--orn-gold);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.sb-orn {
+  fill: var(--orn-gold);
+}
+
+.sb-pattern {
+  opacity: 0.5;
+}
+
+.surah-banner span {
+  position: relative;
+  font-family: var(--font-dhikr);
+  font-weight: 700;
+  font-size: 0.8em;
+  line-height: 1;
+  color: var(--orn-text);
+  padding-bottom: 0.08em;
+}
+
+.mword.is-end {
+  color: var(--orn-gold);
 }
 
 .mushaf-lines {
@@ -1636,23 +1765,6 @@ h3 {
 
 .mline-header {
   justify-content: center;
-}
-
-.mline-header span {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 92%;
-  height: 82%;
-  border: 1px solid var(--gold-line);
-  border-radius: 6px;
-  background:
-    linear-gradient(90deg, transparent, var(--gold-soft) 20%, var(--gold-soft) 80%, transparent);
-  box-shadow: inset 0 0 0 3px var(--page), inset 0 0 0 4px var(--gold-line);
-  font-family: var(--font-dhikr);
-  font-weight: 700;
-  font-size: 0.82em;
-  color: var(--gold);
 }
 
 .mline-basmala {
@@ -1918,4 +2030,32 @@ h3 {
   font-size: 1.2rem;
   line-height: 2;
   color: var(--ink-2);
+}
+
+/* في الرئيسية على الجوال يندمج الشريط العلوي مع واجهة الصفحة */
+@media (max-width: 899px) {
+  .shell:has(.home-hero) .topbar {
+    background: #1a6153;
+    border-bottom-color: transparent;
+    backdrop-filter: none;
+  }
+  :root[data-theme="dark"] .shell:has(.home-hero) .topbar {
+    background: #193a33;
+  }
+  .shell:has(.home-hero) .topbar .brand-name,
+  .shell:has(.home-hero) .topbar .icon-btn {
+    color: #f4ecd8;
+  }
+  .shell:has(.home-hero) .topbar .icon-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .shell:has(.home-hero) .logo-mark {
+    filter: brightness(0) invert(0.93) sepia(0.3);
+  }
+  .home-hero {
+    background: linear-gradient(#1a6153, #12493f 70%, #0e3b33);
+  }
+  :root[data-theme="dark"] .home-hero {
+    background: linear-gradient(#193a33, #13302a 70%, #0f2520);
+  }
 }

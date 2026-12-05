@@ -27,9 +27,9 @@ export default function SurahList({ onPick }) {
                 <span className="surah-no">{toArabicDigits(s.number)}</span>
                 <span className="surah-name">{s.name}</span>
                 <span className="surah-meta">
-                  {s.revelation} · {s.versesCount} آية
+                  {s.revelation} · {toArabicDigits(s.versesCount)} آية
                 </span>
-                <span className="surah-page">{s.pageStart ? `ص ${s.pageStart}` : ""}</span>
+                <span className="surah-page">{s.pageStart ? `ص ${toArabicDigits(s.pageStart)}` : ""}</span>
               </button>
               <button type="button" className={`icon-btn fav-btn${fav ? " is-on" : ""}`} onClick={() => toggleFavorite(s.id)} aria-pressed={fav} aria-label={fav ? `إزالة سورة ${s.name} من المفضلة` : `إضافة سورة ${s.name} إلى المفضلة`}>
                 <Heart size={18} />

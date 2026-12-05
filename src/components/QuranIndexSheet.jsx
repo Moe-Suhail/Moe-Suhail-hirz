@@ -48,7 +48,7 @@ export default function QuranIndexSheet({ open, onClose, onPick, bookmarks = [] 
           {JUZ_START_PAGES.map((p, i) => (
             <button key={p} type="button" onClick={() => pick(p)}>
               <strong>{toArabicDigits(i + 1)}</strong>
-              <span>صفحة {p}</span>
+              <span>صفحة {toArabicDigits(p)}</span>
             </button>
           ))}
         </div>

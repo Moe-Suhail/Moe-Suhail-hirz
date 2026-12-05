@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { fetchMushafPage, MUSHAF_FONT_URL } from "../services/islamicApi";
 import { toArabicDigits } from "../lib/text";
+import SurahBanner from "./SurahBanner.jsx";
 
 const pageCache = new Map();
 const fontCache = new Map();
@@ -90,7 +91,11 @@ export default function MushafPage({ page, chapters, eager = true }) {
   useLayoutEffect(() => {
     if (!data || !frame.current || !linesRef.current) return undefined;
     const fit = () => {
-      const box = frame.current.getBoundingClientRect();
+      const cs = getComputedStyle(frame.current);
+      const box = {
+        width: frame.current.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
+        height: frame.current.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
+      };
       const probeSize = 20;
       const el = linesRef.current;
       el.style.setProperty("--qfs", `${probeSize}px`);
@@ -148,7 +153,7 @@ export default function MushafPage({ page, chapters, eager = true }) {
                 const name = chapters.find((c) => c.number === row.surah)?.name || "";
                 return (
                   <div key={i} className="mline mline-header">
-                    <span>سورة {name}</span>
+                    <SurahBanner name={name} />
                   </div>
                 );
               }

@@ -46,25 +46,27 @@ export function excerpt(text = "", words = 9) {
   return list.length > words ? `${list.slice(0, words).join(" ")}…` : text;
 }
 
+export const ar = toArabicDigits;
+
 export function timesLabel(n) {
   if (!n || n < 1) return "";
   if (n === 1) return "مرة واحدة";
   if (n === 2) return "مرتان";
-  if (n <= 10) return `${n} مرات`;
-  return `${n} مرة`;
+  if (n <= 10) return `${ar(n)} مرات`;
+  return `${ar(n)} مرة`;
 }
 
 export function itemsLabel(n, kind = "ذكر") {
   if (kind === "دعاء") {
     if (n === 1) return "دعاء واحد";
     if (n === 2) return "دعاءان";
-    if (n <= 10) return `${n} أدعية`;
-    return `${n} دعاءً`;
+    if (n <= 10) return `${ar(n)} أدعية`;
+    return `${ar(n)} دعاءً`;
   }
   if (n === 1) return "ذكر واحد";
   if (n === 2) return "ذكران";
-  if (n <= 10) return `${n} أذكار`;
-  return `${n} ذكرًا`;
+  if (n <= 10) return `${ar(n)} أذكار`;
+  return `${ar(n)} ذكرًا`;
 }
 
 export function todayKey(date = new Date()) {
@@ -82,11 +84,11 @@ export function currentWird(date = new Date()) {
 export function formatDates(date = new Date()) {
   let hijri = "";
   try {
-    hijri = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-latn", { day: "numeric", month: "long", year: "numeric" }).format(date);
+    hijri = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-arab", { day: "numeric", month: "long", year: "numeric" }).format(date);
   } catch {
     hijri = "";
   }
   const weekday = new Intl.DateTimeFormat("ar", { weekday: "long" }).format(date);
-  const greg = new Intl.DateTimeFormat("ar-u-nu-latn", { day: "numeric", month: "long" }).format(date);
+  const greg = new Intl.DateTimeFormat("ar-u-nu-arab", { day: "numeric", month: "long" }).format(date);
   return { weekday, hijri: hijri.replace(/\s*هـ$/, " هـ"), greg };
 }
