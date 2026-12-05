@@ -156,13 +156,33 @@ export default function AdhkarReader() {
           <span className="done-mark">
             <Check size={34} />
           </span>
-          <h1>تقبّل الله منك</h1>
-          <p>
-            أتممت {collection?.label || "الأذكار"}
-            {progress.total ? `، ${progress.done} من ${progress.total} مكتملة اليوم.` : "."}
-          </p>
+          {progress.complete || !progress.total ? (
+            <>
+              <h1>تقبّل الله منك</h1>
+              <p>أتممت {collection?.label || "الأذكار"} كاملة.</p>
+            </>
+          ) : (
+            <>
+              <h1>وصلت إلى آخر الأذكار</h1>
+              <p>
+                أكملت {progress.done} من {progress.total}، وبقي {progress.total - progress.done} لم يكتمل عدّها.
+              </p>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  const missing = list.findIndex((i) => isCountable(i) && (counts[i.id] || 0) < Number(i.target));
+                  setShowDone(false);
+                  setDirection("back");
+                  setIndex(Math.max(missing, 0));
+                }}
+              >
+                أكمل الناقص
+              </button>
+            </>
+          )}
           <div className="done-actions">
-            <Link to="/" className="btn btn-primary">
+            <Link to="/" className={`btn ${progress.complete ? "btn-primary" : "btn-quiet"}`}>
               العودة للرئيسية
             </Link>
             {other && (

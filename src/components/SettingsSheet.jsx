@@ -48,13 +48,6 @@ export default function SettingsSheet({ open, onClose }) {
         sample="سُبْحَانَ اللَّهِ وَبِحَمْدِهِ"
         className="dhikr-font"
       />
-      <Scale
-        label="حجم خط المصحف"
-        value={settings.quranScale}
-        onChange={(v) => updateSettings({ quranScale: v })}
-        sample="ٱلۡحَمۡدُ لِلَّهِ رَبِّ ٱلۡعَٰلَمِينَ"
-        className="quran-font"
-      />
     </Sheet>
   );
 }
