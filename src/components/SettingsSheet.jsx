@@ -3,9 +3,9 @@ import Sheet from "./Sheet.jsx";
 import { useStore } from "../store.jsx";
 
 const THEMES = [
-  { id: "system", label: "حسب الجهاز" },
   { id: "light", label: "فاتح" },
-  { id: "dark", label: "داكن" }
+  { id: "dark", label: "داكن" },
+  { id: "system", label: "حسب الجهاز" }
 ];
 
 function Scale({ label, value, onChange, sample, className }) {

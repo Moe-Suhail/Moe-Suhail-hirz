@@ -15,7 +15,7 @@
       (function () {
         try {
           var s = JSON.parse(localStorage.getItem("hirz-settings") || "null");
-          var t = (s && s.theme) || localStorage.getItem("hirz-theme") || "system";
+          var t = s && s.themeV === 2 ? s.theme : (s && s.theme === "dark") || localStorage.getItem("hirz-theme") === "dark" ? "dark" : "light";
           var dark = t === "dark" || (t !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
           document.documentElement.dataset.theme = dark ? "dark" : "light";
         } catch (e) {}

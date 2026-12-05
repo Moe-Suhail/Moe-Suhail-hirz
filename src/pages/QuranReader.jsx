@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowRight, Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, List } from "lucide-react";
 import MushafPage, { loadMushafPage } from "../components/MushafPage.jsx";
@@ -20,16 +20,29 @@ export default function QuranReader() {
     return () => window.clearTimeout(t);
   }, []);
   const [indexOpen, setIndexOpen] = useState(false);
-  const [offset, setOffset] = useState(0);
-  const [animating, setAnimating] = useState(false);
   const [bookmarks, setBookmarks] = useState(() => read("hirz-quran-bookmarks", []));
   const track = useRef(null);
+  const slider = useRef(null);
   const drag = useRef(null);
+  const busy = useRef(false);
+
+  // السحب يحرّك الصفحات مباشرة دون إعادة رسم React، حتى يبقى القلب سلسًا
+  const moveTo = useCallback((x, animate) => {
+    const el = slider.current;
+    if (!el) return;
+    el.classList.toggle("is-animating", animate);
+    el.style.transform = `translate3d(${x}px,0,0)`;
+  }, []);
 
   useEffect(() => {
     setLastPage(page);
     [page + 1, page - 1, page + 2].forEach((p) => loadMushafPage(p).catch(() => {}));
   }, [page, setLastPage]);
+
+  useLayoutEffect(() => {
+    moveTo(0, false);
+    busy.current = false;
+  }, [page, moveTo]);
 
   const goTo = useCallback((p) => navigate(`/quran/page/${clampPage(p)}`, { replace: true }), [navigate]);
 
@@ -37,17 +50,15 @@ export default function QuranReader() {
   const flip = useCallback(
     (dir) => {
       const target = page + dir;
-      if (target < 1 || target > 604 || animating) return;
+      if (target < 1 || target > 604 || busy.current) return;
       const width = track.current?.offsetWidth || window.innerWidth;
-      setAnimating(true);
-      setOffset(dir > 0 ? width : -width);
+      busy.current = true;
+      moveTo(dir > 0 ? width : -width, true);
       window.setTimeout(() => {
-        setAnimating(false);
-        setOffset(0);
         goTo(target);
-      }, 260);
+      }, 250);
     },
-    [page, animating, goTo]
+    [page, goTo, moveTo]
   );
 
   useEffect(() => {
@@ -61,7 +72,7 @@ export default function QuranReader() {
   }, [flip, indexOpen]);
 
   function onPointerDown(e) {
-    if (animating || e.button > 0) return;
+    if (busy.current || e.button > 0) return;
     drag.current = { x: e.clientX, y: e.clientY, t: Date.now(), moved: false, axis: null };
   }
 
@@ -74,7 +85,7 @@ export default function QuranReader() {
     if (d.axis === "x") {
       d.moved = true;
       const atEdge = (dx > 0 && page >= 604) || (dx < 0 && page <= 1);
-      setOffset(atEdge ? dx / 4 : dx);
+      moveTo(atEdge ? dx / 4 : dx, false);
     }
   }
 
@@ -92,9 +103,7 @@ export default function QuranReader() {
     if (Math.abs(dx) > width * 0.2 || (fast && Math.abs(dx) > 30)) {
       flip(dx > 0 ? 1 : -1);
     } else {
-      setAnimating(true);
-      setOffset(0);
-      window.setTimeout(() => setAnimating(false), 200);
+      moveTo(0, true);
     }
   }
 
@@ -133,13 +142,13 @@ export default function QuranReader() {
         onPointerUp={onPointerUp}
         onPointerCancel={() => {
           drag.current = null;
-          setOffset(0);
+          moveTo(0, true);
         }}
       >
-        <div className={`pager-track${animating ? " is-animating" : ""}`} style={{ transform: `translate3d(${offset}px,0,0)` }}>
+        <div className="pager-track" ref={slider}>
           {page > 1 && (
             <div className="pager-slot is-prev" key={page - 1}>
-              <MushafPage page={page - 1} chapters={chapters} />
+              <MushafPage page={page - 1} chapters={chapters} side />
             </div>
           )}
           <div className="pager-slot is-current" key={page}>
@@ -147,7 +156,7 @@ export default function QuranReader() {
           </div>
           {page < 604 && (
             <div className="pager-slot is-next" key={page + 1}>
-              <MushafPage page={page + 1} chapters={chapters} />
+              <MushafPage page={page + 1} chapters={chapters} side />
             </div>
           )}
         </div>

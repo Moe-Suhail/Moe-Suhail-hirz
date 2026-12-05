@@ -63,7 +63,7 @@ def patterned(size, tile_px, stroke, strength):
     # Quieter behind the logo so the pattern stays a backdrop.
     fade = Image.new("L", (size, size), 0)
     r = size * 0.36
-    ImageDraw.Draw(fade).ellipse((size / 2 - r, size / 2 - r, size / 2 + r, size / 2 + r), fill=150)
+    ImageDraw.Draw(fade).ellipse((size / 2 - r, size / 2 - r, size / 2 + r, size / 2 + r), fill=110)
     from PIL import ImageFilter, ImageChops
     fade = fade.filter(ImageFilter.GaussianBlur(size * 0.08))
     alpha = ImageChops.subtract(alpha, ImageChops.multiply(alpha, fade))
@@ -90,7 +90,7 @@ for name, d in DENSITIES.items():
     fg = round(108 * d)
     # Adaptive icon layers: the safe zone is the middle 66 of 108 dp.
     placed(fg, 0.56).save(folder / "ic_launcher_foreground.png")
-    patterned(fg, round(fg / 3), 1.1 * d, 0.34).convert("RGB").save(folder / "ic_launcher_background.png")
+    patterned(fg, round(fg / 3), 1.7 * d, 0.6).convert("RGB").save(folder / "ic_launcher_background.png")
     mono = placed(fg, 0.56)
     alpha = mono.getchannel("A")
     white = Image.new("RGBA", mono.size, (255, 255, 255, 255))
@@ -98,7 +98,7 @@ for name, d in DENSITIES.items():
     white.save(folder / "ic_launcher_monochrome.png")
     # Legacy icons for launchers without adaptive icon support.
     legacy = round(48 * d)
-    base = patterned(legacy * 4, round(legacy * 4 / 2.2), 4.4 * d, 0.34)
+    base = patterned(legacy * 4, round(legacy * 4 / 2.2), 6.4 * d, 0.6)
     base.alpha_composite(placed(legacy * 4, 0.7))
     masked(base, 0.18).resize((legacy, legacy), Image.LANCZOS).save(folder / "ic_launcher.png")
     masked(base, 0.5).resize((legacy, legacy), Image.LANCZOS).save(folder / "ic_launcher_round.png")

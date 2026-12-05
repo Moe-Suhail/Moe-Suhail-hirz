@@ -46,8 +46,33 @@ go("/tasbeeh", "09-tasbeeh")
 go("/favorites", "10-favorites")
 go("/", "11-home-again")
 js("window.scrollTo(0, 900)"); time.sleep(2); shot("12-home-scrolled")
-subprocess.run(["adb", "shell", "cmd", "uimode", "night", "yes"]); time.sleep(6); shot("13-dark")
-subprocess.run(["adb", "shell", "cmd", "uimode", "night", "no"]); time.sleep(3)
+# Dark theme, chosen in the app's settings.
+js("localStorage.setItem('hirz-settings', JSON.stringify({...JSON.parse(localStorage.getItem('hirz-settings') || '{}'), theme: 'dark', themeV: 2})); location.reload()")
+time.sleep(10)
+ws.close()
+pages = json.load(urllib.request.urlopen("http://127.0.0.1:9222/json"))
+page = next(p for p in pages if p.get("type") == "page")
+ws = websocket.create_connection(page["webSocketDebuggerUrl"], timeout=30, suppress_origin=True)
+shot("13-dark")
+go("/quran/page/50", "13b-dark-mushaf", 12)
+go("/quran/page/1", "13c-dark-fatiha", 12)
+js("localStorage.setItem('hirz-settings', JSON.stringify({...JSON.parse(localStorage.getItem('hirz-settings') || '{}'), theme: 'light'})); location.reload()")
+time.sleep(10)
+ws.close()
+pages = json.load(urllib.request.urlopen("http://127.0.0.1:9222/json"))
+page = next(p for p in pages if p.get("type") == "page")
+ws = websocket.create_connection(page["webSocketDebuggerUrl"], timeout=30, suppress_origin=True)
+
+# Swipe through mushaf pages and measure dropped frames.
+go("/quran/page/40", "17-swipe-start", 10)
+js("window.__frames = []; (function tick(t){ window.__frames.push(t); if (window.__frames.length < 600) requestAnimationFrame(tick); })(performance.now())")
+for _ in range(6):
+    subprocess.run(["adb", "shell", "input", "swipe", "250", "1200", "900", "1200", "180"]); time.sleep(0.9)
+stats = js("(() => { const f = window.__frames; const d = f.slice(1).map((t, i) => t - f[i]); d.sort((a, b) => a - b);"
+           " return { frames: d.length, median: d[Math.floor(d.length / 2)].toFixed(1), p95: d[Math.floor(d.length * 0.95)].toFixed(1),"
+           " worst: d[d.length - 1].toFixed(1), over50: d.filter(x => x > 50).length }; })()")
+print("swipe frames:", stats, "now at", js("location.pathname"))
+shot("18-swipe-end")
 
 # Search: the keyboard must stay open while typing.
 go("/", "14-before-search", 4)

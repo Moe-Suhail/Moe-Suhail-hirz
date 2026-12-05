@@ -28,8 +28,11 @@ function readCounts() {
 function readSettings() {
   const saved = read("hirz-settings", null);
   const legacyTheme = localStorage.getItem("hirz-theme");
+  // الافتراضي هو الوضع النهاري. من اختار الداكن بنفسه يبقى عليه، و"حسب الجهاز" يبقى لمن اختاره بعد هذا التغيير.
+  const chosen = saved?.themeV === 2 ? saved.theme : saved?.theme === "dark" || legacyTheme === "dark" ? "dark" : "light";
   return {
-    theme: saved?.theme || (legacyTheme === "dark" || legacyTheme === "light" ? legacyTheme : "system"),
+    theme: chosen || "light",
+    themeV: 2,
     textScale: saved?.textScale || 1,
     quranScale: saved?.quranScale || 1
   };

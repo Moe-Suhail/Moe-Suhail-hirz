@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { fetchMushafPage, MUSHAF_FONT_URL } from "../services/islamicApi";
 import { toArabicDigits } from "../lib/text";
 import SurahBanner from "./SurahBanner.jsx";
@@ -69,7 +69,7 @@ function buildRows(data) {
   return rows;
 }
 
-export default function MushafPage({ page, chapters, eager = true }) {
+function MushafPage({ page, chapters, eager = true, side = false }) {
   const [data, setData] = useState(() => null);
   const [failed, setFailed] = useState(false);
   const frame = useRef(null);
@@ -119,13 +119,33 @@ export default function MushafPage({ page, chapters, eager = true }) {
       el.style.setProperty("--qlh", `${lineHeight}px`);
       setSize(next);
     };
+    // الصفحة الظاهرة تُقاس فورًا، والصفحتان المجاورتان في وقت فراغ حتى لا تُبطئا القلب
+    let first = true;
+    let idle = 0;
+    const observer = new ResizeObserver(() => {
+      if (first) {
+        first = false;
+        return;
+      }
+      fit();
+    });
+    if (side) {
+      const later = window.requestIdleCallback || ((fn) => window.setTimeout(fn, 60));
+      const cancel = window.cancelIdleCallback || window.clearTimeout;
+      idle = later(fit, { timeout: 400 });
+      observer.observe(frame.current);
+      return () => {
+        cancel(idle);
+        observer.disconnect();
+      };
+    }
     fit();
-    const observer = new ResizeObserver(fit);
     observer.observe(frame.current);
     return () => observer.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, page]);
 
-  const rows = data ? buildRows(data) : [];
+  const rows = useMemo(() => (data ? buildRows(data) : []), [data]);
   const firstSurah = data?.verses[0]?.surah;
   const surahName = chapters.find((c) => c.number === firstSurah)?.name;
 
@@ -181,3 +201,5 @@ export default function MushafPage({ page, chapters, eager = true }) {
     </article>
   );
 }
+
+export default memo(MushafPage);
