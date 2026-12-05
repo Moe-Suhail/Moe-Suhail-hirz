@@ -1,5 +1,20 @@
 {
 	"appId": "com.mohamedadil.hirz",
 	"appName": "حرز",
-	"webDir": "dist"
+	"webDir": "dist",
+	"backgroundColor": "#f4f0e8",
+	"android": {
+		"allowMixedContent": false
+	},
+	"ios": {
+		"contentInset": "never",
+		"scrollEnabled": true,
+		"limitsNavigationsToAppBoundDomains": false
+	},
+	"plugins": {
+		"LocalNotifications": {
+			"smallIcon": "ic_stat_hirz",
+			"iconColor": "#2f6b55"
+		}
+	}
 }

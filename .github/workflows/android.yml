@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       HIRZ_VERSION_CODE: ${{ github.run_number }}
-      HIRZ_VERSION_NAME: "1.0"
+      HIRZ_VERSION_NAME: "1.1"
     steps:
       - uses: actions/checkout@v4
 

@@ -1,4 +1,4 @@
-import { Capacitor, CapacitorHttp } from "@capacitor/core";
+import { cachedKeys, getCached, getRemoteBytes, getRemoteJson, jsonWithFallback, putCached } from "../lib/offline";
 import { surahMeta } from "../data";
 import { supplementalCollections, supplementalDuas } from "../supplementalDuas";
 import { morningAdhkar, eveningAdhkar } from "../content/dailyAdhkar";
@@ -295,26 +295,12 @@ const repeatWords = [
   ["أربعاً وثلاثين", 34]
 ];
 
-async function getJson(path) {
-  // هذا الخادم لا يسمح بطلبات المتصفح من داخل التطبيق، فنطلبه طلبًا أصليًا هناك.
-  if (Capacitor.isNativePlatform()) {
-    const res = await CapacitorHttp.get({ url: `${API_BASE}${path}` });
-    if (res.status !== 200) throw new Error(`تعذر جلب البيانات من ${path}`);
-    return typeof res.data === "string" ? JSON.parse(res.data) : res.data;
-  }
-  const response = await fetch(`${API_BASE}${path}`);
-  if (!response.ok) {
-    throw new Error(`تعذر جلب البيانات من ${path}`);
-  }
-  return response.json();
+function getJson(path) {
+  return getRemoteJson(`${API_BASE}${path}`);
 }
 
-async function getQuranJson(path) {
-  const response = await fetch(`${QURAN_API_BASE}${path}`);
-  if (!response.ok) {
-    throw new Error(`تعذر جلب بيانات المصحف من ${path}`);
-  }
-  return response.json();
+function getQuranJson(path) {
+  return getRemoteJson(`${QURAN_API_BASE}${path}`);
 }
 
 function stripHtml(value = "") {
@@ -408,7 +394,7 @@ export async function fetchAllDhikr() {
     "after-prayer": afterPrayerItems
   };
   const apiCollections = dhikrCollections.filter((collection) => collection.shortcut && !fixedCollectionItems[collection.id]);
-  const responses = await Promise.allSettled(apiCollections.map((collection) => getJson(`/dhikr/${collection.shortcut}`)));
+  const responses = await Promise.allSettled(apiCollections.map((collection) => jsonWithFallback(`dhikr:${collection.shortcut}`, () => getJson(`/dhikr/${collection.shortcut}`))));
 
   const fixedCollections = dhikrCollections
     .filter((collection) => fixedCollectionItems[collection.id])
@@ -514,7 +500,7 @@ function normalizeChapter(chapter) {
 }
 
 export async function fetchQuranChapters() {
-  const result = await getQuranJson("/chapters?language=ar");
+  const result = await jsonWithFallback("chapters", () => getQuranJson("/chapters?language=ar"));
   const chapters = result.chapters || result.data?.chapters || result.data || [];
   return chapters.map(normalizeChapter).sort((a, b) => a.number - b.number);
 }
@@ -548,7 +534,55 @@ export async function fetchQuranVersePage(surahNumber, ayahNumber) {
 // صفحة المصحف بخط مجمع الملك فهد (QCF V2): لكل صفحة خطها الخاص ورقم سطر لكل كلمة
 export const MUSHAF_FONT_URL = (page) => `https://verses.quran.foundation/fonts/quran/hafs/v2/woff2/p${page}.woff2`;
 
+// بيانات الصفحة وخطها لا يتغيران، فإذا حُفظا مرة لا نطلبهما من الشبكة مرة أخرى.
 export async function fetchMushafPage(page) {
+  const saved = await getCached("pages", page);
+  if (saved) return saved;
+  const data = await fetchMushafPageRemote(page);
+  putCached("pages", page, data);
+  return data;
+}
+
+export async function fetchMushafFont(page) {
+  const saved = await getCached("fonts", page);
+  if (saved) return saved;
+  const bytes = await getRemoteBytes(MUSHAF_FONT_URL(page));
+  putCached("fonts", page, bytes);
+  return bytes;
+}
+
+// كم صفحة محفوظة كاملة (البيانات والخط معًا)
+export async function savedMushafPages() {
+  const [pages, fonts] = await Promise.all([cachedKeys("pages"), cachedKeys("fonts")]);
+  const withFont = new Set(fonts);
+  return pages.filter((p) => withFont.has(p));
+}
+
+// ينزّل ما ينقص من صفحات المصحف، أربع صفحات في كل مرة.
+export async function downloadMushaf({ onProgress, isCancelled } = {}) {
+  const have = new Set(await savedMushafPages());
+  const queue = [];
+  for (let p = 1; p <= 604; p += 1) if (!have.has(p)) queue.push(p);
+  let done = have.size;
+  let failed = 0;
+  onProgress?.(done);
+  async function worker() {
+    while (queue.length && !isCancelled?.()) {
+      const page = queue.shift();
+      try {
+        await Promise.all([fetchMushafPage(page), fetchMushafFont(page)]);
+        done += 1;
+      } catch {
+        failed += 1;
+      }
+      onProgress?.(done);
+    }
+  }
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  return { done, failed };
+}
+
+async function fetchMushafPageRemote(page) {
   const result = await getQuranJson(
     `/verses/by_page/${page}?mushaf=1&words=true&word_fields=code_v2,line_number,page_number&fields=chapter_id,juz_number,hizb_number,rub_el_hizb_number,verse_number&per_page=50`
   );

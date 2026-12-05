@@ -11,6 +11,8 @@ import App from "./App.jsx";
 import { restoreSaved } from "./lib/storage";
 import "./styles.css";
 
+if (import.meta.env.VITE_HIRZ_SHOTS === "1") import("./shots.js");
+
 restoreSaved().finally(() =>
   createRoot(document.getElementById("root")).render(
   <React.StrictMode>

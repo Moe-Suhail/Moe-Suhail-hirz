@@ -1,3 +1,6 @@
+import { Capacitor } from "@capacitor/core";
+import { Haptics, ImpactStyle, NotificationType } from "@capacitor/haptics";
+
 // كل ما يخص الزائر يُحفظ في جهازه في مكانين: localStorage ونسخة احتياطية في IndexedDB.
 // لو مسح المتصفح أحدهما (مثل سفاري بعد أيام من عدم الاستخدام) نرجعه من الآخر.
 const KEPT = ["hirz-favorites", "hirz-favorites-saved", "hirz-quran-page", "hirz-quran-bookmarks", "hirz-settings", "hirz-tasbeeh", "hirz-geo"];
@@ -82,8 +85,15 @@ export function write(key, value) {
   backup(key, raw);
 }
 
+// داخل التطبيق نستخدم محرك الاهتزاز في الجهاز (آيفون لا يدعم navigator.vibrate)،
+// نقرة خفيفة لكل عدّة وإشارة أوضح عند تمام الدورة.
 export function buzz(ms = 12) {
   try {
+    if (Capacitor.isNativePlatform()) {
+      if (ms >= 30) Haptics.notification({ type: NotificationType.Success }).catch(() => {});
+      else Haptics.impact({ style: ImpactStyle.Light }).catch(() => {});
+      return;
+    }
     if (navigator.vibrate) navigator.vibrate(ms);
   } catch {
     /* بعض المتصفحات تمنع الاهتزاز */

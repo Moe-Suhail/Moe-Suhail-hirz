@@ -1,0 +1,91 @@
+name: iOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "claude/**"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-26
+    env:
+      HIRZ_VERSION: "1.1"
+      HIRZ_BUILD: ${{ github.run_number }}
+      # Filled in once the Apple Developer account exists. Until then only the simulator build runs.
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build the web app (screenshot build for the simulator)
+        run: |
+          npm ci
+          VITE_HIRZ_SHOTS=1 npx vite build
+          npx cap sync ios
+          # lets the screenshot build reach the screenshot server on this machine (simulator build only)
+          /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" ios/App/App/Info.plist
+
+      - name: Use the newest Xcode
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          xcodebuild -version
+
+      - name: Build for the simulator
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO build | tail -n 40
+
+      - name: Walk through the app on the largest iPhone
+        run: bash .github/scripts/ios-shots.sh build/sim/Build/Products/Debug-iphonesimulator/App.app out/shots
+
+      - name: Signed build, sent to App Store Connect (TestFlight)
+        if: env.ASC_KEY_ID != '' && env.APPLE_TEAM_ID != ''
+        run: |
+          # the store build is the plain web app, without the screenshot walk
+          git checkout ios/App/App/Info.plist
+          npx vite build
+          npx cap copy ios
+          KEY="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          printf '%s\n' "$ASC_KEY_P8" > "$KEY"
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath build/Hirz.xcarchive archive \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            MARKETING_VERSION="$HIRZ_VERSION" CURRENT_PROJECT_VERSION="$HIRZ_BUILD" \
+            "${AUTH[@]}" | tail -n 40
+          cat > build/export.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath build/Hirz.xcarchive \
+            -exportOptionsPlist build/export.plist -exportPath build/export "${AUTH[@]}"
+          rm -f "$KEY"
+
+      - name: Upload screens to a draft release
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ios-build --yes --cleanup-tag 2>/dev/null || true
+          (cd out/shots && zip -qr ../ios-shots.zip .) || true
+          gh release create ios-build --draft --title "iOS build ${{ github.run_number }}" \
+            --notes "Build ${{ github.run_number }} (version $HIRZ_VERSION) from ${{ github.sha }}" \
+            $(ls out/ios-shots.zip 2>/dev/null)
