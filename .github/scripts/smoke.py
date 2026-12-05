@@ -5,7 +5,7 @@ import websocket
 shots = sys.argv[1]
 pages = json.load(urllib.request.urlopen("http://127.0.0.1:9222/json"))
 page = next(p for p in pages if p.get("type") == "page")
-ws = websocket.create_connection(page["webSocketDebuggerUrl"], timeout=30)
+ws = websocket.create_connection(page["webSocketDebuggerUrl"], timeout=30, suppress_origin=True)
 seq = 0
 
 
