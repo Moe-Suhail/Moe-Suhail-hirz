@@ -36,8 +36,20 @@ export default function QuranReader() {
 
   useEffect(() => {
     setLastPage(page);
-    [page + 1, page - 1, page + 2].forEach((p) => loadMushafPage(p).catch(() => {}));
+    [page + 1, page - 1, page + 2, page - 2, page + 3].forEach((p) => loadMushafPage(p).catch(() => {}));
   }, [page, setLastPage]);
+
+  // الصفحتان الأبعد تُبنيان في وقت الفراغ بعد استقرار القلب، فتكون الصفحة التالية جاهزة قبل الوصول إليها
+  const [settled, setSettled] = useState(page);
+  useEffect(() => {
+    const later = window.requestIdleCallback || ((fn) => window.setTimeout(fn, 300));
+    const cancel = window.cancelIdleCallback || window.clearTimeout;
+    const id = later(() => setSettled(page), { timeout: 700 });
+    return () => cancel(id);
+  }, [page]);
+  const slots = [-2, -1, 0, 1, 2]
+    .map((o) => page + o)
+    .filter((p) => p >= 1 && p <= 604 && (Math.abs(p - page) <= 1 || Math.abs(p - settled) <= 2));
 
   useLayoutEffect(() => {
     moveTo(0, false);
@@ -146,19 +158,11 @@ export default function QuranReader() {
         }}
       >
         <div className="pager-track" ref={slider}>
-          {page > 1 && (
-            <div className="pager-slot is-prev" key={page - 1}>
-              <MushafPage page={page - 1} chapters={chapters} side />
+          {slots.map((p) => (
+            <div className="pager-slot" key={p} style={p === page ? undefined : { transform: `translateX(${(page - p) * 100}%)` }} aria-hidden={p !== page}>
+              <MushafPage page={p} chapters={chapters} side={p !== page} />
             </div>
-          )}
-          <div className="pager-slot is-current" key={page}>
-            <MushafPage page={page} chapters={chapters} />
-          </div>
-          {page < 604 && (
-            <div className="pager-slot is-next" key={page + 1}>
-              <MushafPage page={page + 1} chapters={chapters} side />
-            </div>
-          )}
+          ))}
         </div>
       </div>
 
