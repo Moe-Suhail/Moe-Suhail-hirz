@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { BookOpen, CircleDot, Heart, House, Search, Settings2, Sun } from "lucide-react";
+import { BookOpen, Heart, House, Search, Settings2, Sun } from "lucide-react";
+import TasbeehIcon from "./TasbeehIcon.jsx";
 import Logo from "./Logo.jsx";
 import SearchSheet from "./SearchSheet.jsx";
 import SettingsSheet from "./SettingsSheet.jsx";
@@ -9,7 +10,7 @@ export const NAV = [
   { to: "/", label: "الرئيسية", icon: House, end: true },
   { to: "/adhkar", label: "الأذكار", icon: Sun },
   { to: "/quran", label: "القرآن", icon: BookOpen },
-  { to: "/tasbeeh", label: "السبحة", icon: CircleDot },
+  { to: "/tasbeeh", label: "السبحة", icon: TasbeehIcon },
   { to: "/favorites", label: "المفضلة", icon: Heart }
 ];
 

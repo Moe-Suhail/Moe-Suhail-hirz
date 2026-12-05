@@ -2770,3 +2770,10 @@ h3 {
 :root[data-theme="dark"] .shell:not(:has(.home-hero)) .topbar::before {
   opacity: 0.09;
 }
+
+.quick-beads {
+  left: 14px;
+  bottom: 10px;
+  width: 46px;
+  transform: none;
+}

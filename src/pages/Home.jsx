@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, BookOpen, Check, Compass, Moon, Sun } from "lucide-react";
+import { ArrowLeft, BookOpen, Check, Moon, Sun } from "lucide-react";
 import Ring from "../components/Ring.jsx";
 import CollectionIcon from "../components/CollectionIcon.jsx";
+import TasbeehIcon from "../components/TasbeehIcon.jsx";
 import Dedication from "../components/Dedication.jsx";
 import { useStore } from "../store.jsx";
 import { ar, currentWird, formatDates } from "../lib/text";
@@ -113,7 +114,7 @@ export default function Home() {
           <Link to="/tasbeeh" className="quick-card is-tasbeeh">
             <div className="quick-text">
               <h3>
-                <Compass size={22} aria-hidden="true" />
+                <TasbeehIcon size={22} />
                 السبحة
               </h3>
               <p>{tasbeeh?.date === new Date().toDateString() && tasbeeh.total ? `اليوم: ${ar(tasbeeh.total)}` : "عدّاد التسبيح"}</p>
