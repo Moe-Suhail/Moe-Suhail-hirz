@@ -1,8 +1,20 @@
 import { CalculationMethod, Coordinates, PrayerTimes } from "adhan";
+import { Capacitor, CapacitorHttp } from "@capacitor/core";
 import { read, write } from "./storage";
 
 const KEY = "hirz-geo";
 const WEEK = 7 * 24 * 60 * 60 * 1000;
+
+// داخل تطبيق أندرويد لا يوجد خادم محلي، فنسأل الموقع المنشور بطلب أصلي لا تقيّده قيود المتصفح.
+async function fetchGeo() {
+  if (Capacitor.isNativePlatform()) {
+    const res = await CapacitorHttp.get({ url: "https://hirz.moadil.com/api/geo" });
+    if (res.status !== 200) return null;
+    return typeof res.data === "string" ? JSON.parse(res.data) : res.data;
+  }
+  const res = await fetch("/api/geo", { cache: "no-store" });
+  return res.ok ? res.json() : null;
+}
 
 const METHODS = {
   SA: "UmmAlQura", YE: "UmmAlQura", BH: "UmmAlQura", OM: "UmmAlQura",
@@ -24,10 +36,8 @@ export async function refreshGeo() {
   const g = read(KEY, null);
   if (g && Date.now() - (g.at || 0) < WEEK) return savedGeo();
   try {
-    const res = await fetch("/api/geo", { cache: "no-store" });
-    if (!res.ok) return savedGeo();
-    const data = await res.json();
-    if (!Number.isFinite(data.lat) || !Number.isFinite(data.lng)) return savedGeo();
+    const data = await fetchGeo();
+    if (!data || !Number.isFinite(data.lat) || !Number.isFinite(data.lng)) return savedGeo();
     const next = { lat: data.lat, lng: data.lng, country: data.country || "", at: Date.now() };
     write(KEY, next);
     return next;

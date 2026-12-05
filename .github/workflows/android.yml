@@ -1,0 +1,79 @@
+name: Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "claude/**"]
+    paths:
+      - "android/**"
+      - "capacitor.config.json"
+      - ".github/workflows/android.yml"
+      - ".github/scripts/**"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      HIRZ_VERSION_CODE: ${{ github.run_number }}
+      HIRZ_VERSION_NAME: "1.0.${{ github.run_number }}"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build the web app
+        run: |
+          npm ci
+          npm run build
+          npx cap sync android
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Build APKs
+        working-directory: android
+        run: ./gradlew --no-daemon assembleRelease assembleDebug
+
+      - name: Collect outputs
+        run: |
+          mkdir -p out/shots
+          cp android/app/build/outputs/apk/release/app-release-unsigned.apk out/hirz-unsigned.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk out/hirz-debug.apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          cp "$BT/lib/apksigner.jar" out/apksigner.jar
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Try it on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: bash .github/scripts/smoke.sh out/hirz-debug.apk out/shots
+
+      - name: Upload to a draft release
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete android-build --yes --cleanup-tag 2>/dev/null || true
+          (cd out/shots && zip -q ../shots.zip *) || true
+          gh release create android-build --draft --title "Android build ${{ github.run_number }}" \
+            --notes "Build ${{ github.run_number }} from ${{ github.sha }}" \
+            $(ls out/*.apk out/apksigner.jar out/shots.zip 2>/dev/null)

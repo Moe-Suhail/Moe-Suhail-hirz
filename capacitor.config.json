@@ -1,5 +1,9 @@
 {
   "appId": "com.mohamedadil.hirz",
   "appName": "حرز",
-  "webDir": "dist"
+  "webDir": "dist",
+  "backgroundColor": "#f4f0e8",
+  "android": {
+    "allowMixedContent": false
+  }
 }
