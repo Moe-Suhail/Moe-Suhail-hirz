@@ -111,16 +111,19 @@ export default function MushafPage({ page, chapters, eager = true }) {
       el.classList.remove("is-measuring");
       const rows = el.children.length || 15;
       const byWidth = (box.width * probeSize) / widest;
-      const byHeight = box.height / (rows * 1.62);
+      const byHeight = box.height / (rows * 1.3);
       const next = Math.max(12, Math.min(byWidth * 0.985, byHeight));
+      // الأسطر تتوزع على كامل ارتفاع الصفحة مثل المصحف المطبوع
+      const lineHeight = page <= 2 ? next * 1.9 : Math.max(next * 1.3, box.height / rows);
       el.style.setProperty("--qfs", `${next}px`);
+      el.style.setProperty("--qlh", `${lineHeight}px`);
       setSize(next);
     };
     fit();
     const observer = new ResizeObserver(fit);
     observer.observe(frame.current);
     return () => observer.disconnect();
-  }, [data]);
+  }, [data, page]);
 
   const rows = data ? buildRows(data) : [];
   const firstSurah = data?.verses[0]?.surah;
@@ -128,6 +131,7 @@ export default function MushafPage({ page, chapters, eager = true }) {
 
   return (
     <article className="mushaf-sheet" aria-label={`صفحة ${page}`}>
+      <div className="mushaf-border">
       <header className="mushaf-meta">
         <span>{surahName ? `سورة ${surahName}` : ""}</span>
         <span>{data ? `الجزء ${toArabicDigits(data.juz)}` : ""}</span>
@@ -173,6 +177,7 @@ export default function MushafPage({ page, chapters, eager = true }) {
         <span className="mushaf-pageno">{toArabicDigits(page)}</span>
         <span>{data ? hizbLabel(data.rub, data.hizb) : ""}</span>
       </footer>
+      </div>
     </article>
   );
 }

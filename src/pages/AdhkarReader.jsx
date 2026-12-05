@@ -14,7 +14,7 @@ function DhikrBody({ item }) {
         <p>
           {item.verses.map(([n, verse]) => (
             <React.Fragment key={n}>
-              {verse} <span className="ayah-no">﴿{toArabicDigits(n)}﴾</span>{" "}
+              {verse}{"\u00a0"}<span className="ayah-no">﴿{toArabicDigits(n)}﴾</span>{" "}
             </React.Fragment>
           ))}
         </p>
@@ -254,12 +254,18 @@ export default function AdhkarReader() {
         <button type="button" className={`counter${pulse ? " is-pulse" : ""}${complete ? " is-complete" : ""}`} onClick={tap} aria-label={countable ? (complete ? "تم، انتقل للتالي" : `اضغط للعد، باقي ${ar(remaining)}`) : "التالي"}>
           {countable ? (
             <>
-              <svg viewBox="0 0 100 100" aria-hidden="true">
+              <svg className="counter-ring" viewBox="0 0 100 100" aria-hidden="true">
                 <circle className="counter-track" cx="50" cy="50" r="46" />
                 <circle className="counter-value" cx="50" cy="50" r="46" style={{ strokeDashoffset: 289 * (1 - count / target) }} />
               </svg>
-              <span className="counter-num">{complete ? <Check size={30} /> : ar(remaining)}</span>
-              <span className="counter-sub">{complete ? "تم" : target > 1 ? "باقي" : "اضغط"}</span>
+              {complete ? (
+                <span className="counter-check">
+                  <Check size={20} strokeWidth={2.6} />
+                </span>
+              ) : (
+                <span className="counter-num">{ar(remaining)}</span>
+              )}
+              <span className="counter-sub">{complete ? "تمّ" : target > 1 ? "المتبقي" : "اضغط للعدّ"}</span>
             </>
           ) : (
             <span className="counter-sub is-plain">التالي</span>

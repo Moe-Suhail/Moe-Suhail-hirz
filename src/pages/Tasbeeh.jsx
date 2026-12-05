@@ -62,7 +62,7 @@ export default function Tasbeeh() {
       </div>
 
       <button type="button" className="bead" onClick={tap} aria-label={`${phrase}، العدد ${ar(count)}`}>
-        <svg viewBox="0 0 200 200" aria-hidden="true">
+        <svg className="bead-ring" viewBox="0 0 200 200" aria-hidden="true">
           <circle className="bead-track" cx="100" cy="100" r="92" />
           {target > 0 && <circle className="bead-value" cx="100" cy="100" r="92" style={{ strokeDashoffset: 578 * (1 - ratio) }} />}
         </svg>

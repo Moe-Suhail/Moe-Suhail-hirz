@@ -28,16 +28,25 @@ function WirdCard({ id, primary }) {
           {primary ? "وقتها الآن" : id === "morning" ? "ورد الصباح" : "ورد المساء"}
         </span>
         <h2>{w.title}</h2>
-        {primary && <p className="wird-hint">{w.hint}</p>}
+        
         <span className="wird-action">
           {p.complete && <Check size={16} aria-hidden="true" />}
           {action}
           {!p.complete && <ArrowLeft size={16} aria-hidden="true" />}
         </span>
       </div>
-      <Ring value={p.ratio} size={primary ? 92 : 64} stroke={primary ? 5 : 4}>
-        <strong>{ar(p.done)}</strong>
-        <small>من {ar(p.total)}</small>
+      <Ring value={p.ratio} size={primary ? 76 : 60} stroke={primary ? 4 : 4}>
+        {p.done ? (
+          <>
+            <strong>{ar(p.done)}</strong>
+            <small>من {ar(p.total)}</small>
+          </>
+        ) : (
+          <>
+            <strong>{ar(p.total)}</strong>
+            <small>ذكرًا</small>
+          </>
+        )}
       </Ring>
     </Link>
   );
@@ -74,14 +83,14 @@ export default function Home() {
           <BookOpen size={22} aria-hidden="true" />
           <div>
             <h3>{lastPage ? "تابع القراءة" : "القرآن الكريم"}</h3>
-            <p>{lastPage ? `${lastSurah ? `سورة ${lastSurah.name}، ` : ""}صفحة ${ar(lastPage)}` : "المصحف كاملًا صفحة بصفحة"}</p>
+            <p>{lastPage ? `${lastSurah ? `سورة ${lastSurah.name}، ` : ""}صفحة ${ar(lastPage)}` : "مصحف المدينة"}</p>
           </div>
         </Link>
         <Link to="/tasbeeh" className="quick-card">
           <CircleDot size={22} aria-hidden="true" />
           <div>
             <h3>السبحة</h3>
-            <p>{tasbeeh?.date === new Date().toDateString() && tasbeeh.total ? `سبّحت اليوم ${ar(tasbeeh.total)} مرة` : "عدّاد بسيط للتسبيح"}</p>
+            <p>{tasbeeh?.date === new Date().toDateString() && tasbeeh.total ? `اليوم: ${ar(tasbeeh.total)}` : "عدّاد التسبيح"}</p>
           </div>
         </Link>
       </div>
