@@ -78,7 +78,11 @@ for (const page of pages) {
     `<meta property="og:description" content="${esc(page.description)}" />`,
     `<meta property="og:url" content="${url}" />`,
     `<meta property="og:image" content="${SITE}/og.png" />`,
-    `<meta name="twitter:card" content="summary_large_image" />`
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    // Google takes the site name shown above results from this block on the home page.
+    ...(page.path === "/"
+      ? [`<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: "حِرز", alternateName: ["حرز", "Hirz"], url: `${SITE}/`, inLanguage: "ar" })}</script>`]
+      : [])
   ].join("\n    ");
   const html = template
     .replace(/<title>.*?<\/title>\s*<meta name="description"[^>]*>/s, head)
